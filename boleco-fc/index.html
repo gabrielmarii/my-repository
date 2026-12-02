@@ -6097,6 +6097,51 @@ function olyRelease(){
 })();
 var _pzO49=pauseG;pauseG=function(){olyRelease();_pzO49()};
 
+/* ===== v50: Prova do dia nas Olimpíadas ===== */
+/* Cada dia uma das 5 provas é a "Prova do dia". A primeira medalha do dia nessa prova dá +20 moedas e +1 gema. */
+var OLD_CO=20,OLD_GM=1;
+function olyDayI(){return hsh("olyday"+today())%OLP.length}
+function olyDayOk(){var o=olyS();if(typeof o.pd!=="string")o.pd="";return o.pd!==today()}
+var _olySO50=olyS;olyS=function(){var o=_olySO50();if(typeof o.pd!=="string")o.pd="";return o};
+function olyDayTag(){return' <i class="nw" style="background:#f59e0b;color:#3b2a00">Prova do dia</i>'}
+var _olyIntroO50=olyIntro;
+olyIntro=function(){
+  _olyIntroO50();
+  try{
+    var r=olyS().run;if(!r||r.i!==olyDayI())return;
+    var pd=$("#gpanel .pd");if(!pd)return;
+    pd.insertAdjacentHTML("afterbegin",'<div class="qnr" style="margin:0 0 8px">'+(olyDayOk()?"Prova do dia! Ganhe qualquer medalha hoje e leve +"+OLD_CO+" moedas e +"+OLD_GM+" gema.":"Prova do dia: o bônus de hoje já foi ganho. Volte amanhã!")+"</div>");
+  }catch(e){}
+};
+var _olyEndO50=olyEnd;
+olyEnd=function(){
+  var o=olyS(),r=o.run,i=r?r.i:-1;
+  _olyEndO50();
+  try{
+    if(!r||i!==olyDayI()||!olyDayOk())return;
+    var last=r.res[r.res.length-1];if(!last||!last.m||last.pl>3)return;
+    o.pd=today();gain(OLD_CO,0);S.gm+=OLD_GM;save();
+    setTimeout(function(){snd(1180,.2)},360);
+    var b=$("#gpanel .brk");
+    if(b)b.insertAdjacentHTML("beforeend","<span>Prova do dia: +"+OLD_CO+" moedas e +"+OLD_GM+" gema</span>");
+  }catch(e){}
+};
+var _olyMenuO50=olyMenu;
+olyMenu=function(cf){
+  _olyMenuO50(cf);
+  try{
+    var di=olyDayI(),p=OLP[di],ok=olyDayOk(),sh=$("#sheet"),rows=sh.querySelectorAll(".row"),bs=sh.querySelectorAll(".row .rt b");
+    for(var k=0;k<bs.length;k++)if(bs[k].textContent===p.n){bs[k].insertAdjacentHTML("beforeend",olyDayTag());break}
+    var ns=sh.querySelectorAll("p.note"),pv=null;
+    for(var j=0;j<ns.length;j++)if(/Provas/.test(ns[j].textContent)){pv=ns[j];break}
+    var h='<p class="note" style="margin-top:4px">'+ic(p.i,16)+"<span><b>Prova do dia: "+p.n+".</b> "+(ok?"A primeira medalha de hoje nela vale +"+OLD_CO+" moedas e +"+OLD_GM+" gema.":"Bônus de hoje já ganho. Amanhã tem outra!")+"</span></p>";
+    if(pv)pv.insertAdjacentHTML("afterend",h);
+  }catch(e){}
+  CUR=olyMenu;
+};
+olyS();
+
+
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-a]");if(!el)return;
   var a=el.getAttribute("data-a").split(":"),c=a[0];
