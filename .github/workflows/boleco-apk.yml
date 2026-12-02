@@ -10,7 +10,7 @@ on:
       - ".github/workflows/boleco-apk.yml"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
@@ -47,3 +47,18 @@ jobs:
         with:
           name: BolecoFC-apk
           path: boleco-fc/android/build/BolecoFC.apk
+
+      - name: Publicar o APK numa Release (link direto)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSAO=$(grep -o 'android:versionName="[^"]*"' boleco-fc/android/AndroidManifest.xml | cut -d'"' -f2)
+          TAG="boleco-fc-v$VERSAO"
+          cp boleco-fc/android/build/BolecoFC.apk BolecoFC.apk
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" BolecoFC.apk --clobber
+          else
+            gh release create "$TAG" BolecoFC.apk --title "Boleco FC v$VERSAO" \
+              --notes "APK do Boleco FC v$VERSAO. Baixe o BolecoFC.apk e instale no Android." --latest
+          fi
+          echo "Link direto: https://github.com/${{ github.repository }}/releases/latest/download/BolecoFC.apk" >> "$GITHUB_STEP_SUMMARY"
