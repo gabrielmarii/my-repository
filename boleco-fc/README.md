@@ -1,0 +1,54 @@
+# Boleco FC ⚽
+
+Jogo de bichinho virtual de futebol, no estilo Pou. O Boleco é uma bola de futebol com rosto.
+Feito para celular, todo em português, num único arquivo HTML. Versão atual: **v46**.
+
+## O que tem aqui
+
+| Pasta / arquivo | O que é |
+|---|---|
+| `index.html` | O jogo inteiro. Abra no navegador e jogue. |
+| `resumo-v46.html` | Resumo das novidades da v46. |
+| `android/` | App Android (WebView) que roda o mesmo jogo, offline. |
+| `../.github/workflows/boleco-apk.yml` | Gera o APK automaticamente no GitHub. |
+
+## Jogar no navegador (GitHub Pages)
+
+Com o GitHub Pages ligado neste repositório, o jogo fica em:
+**https://gabrielmarii.github.io/my-repository/boleco-fc/**
+
+O save fica no próprio navegador (localStorage). Fora do claude.ai não existe a cópia na conta:
+use o Código de backup do jogo para levar o save de um lugar para outro.
+
+## Gerar o APK
+
+O APK é gerado pela aba **Actions** do GitHub (workflow "Boleco FC - gerar APK"), sempre que o jogo
+ou a pasta `android/` mudam na `main`, ou quando você clica em **Run workflow**. O arquivo sai em
+**Artifacts** no fim da execução, dentro de um .zip.
+
+### A chave de assinatura (importante)
+
+Todo APK precisa ser assinado. As atualizações do app **precisam usar sempre a mesma chave**;
+se a chave mudar, o Android pede para desinstalar o app antigo, e isso **apaga o save**.
+
+Como este repositório é público, a chave (`boleco.keystore`) **não** fica aqui. Ela vai guardada
+como *secret* do GitHub, que ninguém consegue ver. São dois secrets, em
+Settings → Secrets and variables → Actions → New repository secret:
+
+- `BOLECO_KEYSTORE_BASE64`: o arquivo da chave em texto (base64)
+- `BOLECO_KEYSTORE_PASSWORD`: a senha da chave
+
+Guarde também uma cópia do `boleco.keystore` num lugar seguro fora do GitHub.
+
+### Gerar no próprio computador (Ubuntu/Debian)
+
+    sudo apt-get install -y aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 openjdk-17-jdk python3
+    BOLECO_KEYSTORE=/caminho/boleco.keystore BOLECO_KEYSTORE_PASSWORD=suasenha ./android/build.sh
+
+O APK sai em `android/build/BolecoFC.apk`.
+
+## Nova versão do jogo
+
+1. Troque o `index.html` pelo HTML novo.
+2. Em `android/AndroidManifest.xml`, aumente `versionCode` e `versionName` (ex.: 46 → 47).
+3. Envie para a `main`. O Pages atualiza o jogo e o Actions gera o APK novo.
