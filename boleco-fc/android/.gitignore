@@ -1,0 +1,6 @@
+# Gerados pelo build.sh
+build/
+assets/index.html
+# A chave de assinatura nunca vai para o repositório
+*.keystore
+*.jks
