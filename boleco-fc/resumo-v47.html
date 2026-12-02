@@ -1,4 +1,7 @@
-<!doctype html>
+<!do
+<li><b>Clássico</b> (parte 3): o time mais forte da liga é o rival da temporada. O jogo contra ele vale +50% de moedas e tem retrospecto próprio.</li>
+<li><b>Artilharia</b> (parte 3): os gols da carreira agora dizem quem marcou. O Boleco disputa a artilharia com um goleador rival; terminar na frente dá moedas e 2 gemas. Quanto mais Chute, mais gols do Boleco.</li>
+<li><b>Copa de Habilidades</b> (parte 3, na Central de Campeonatos): 3 jogos por semana, até 100 pontos cada pelo melhor resultado; medalhas de Bronze (150), Prata (210) e Ouro (260) com moedas e gemas. Conta no ranking mundial e na sala de troféus.</li>ctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Resumo do Boleco FC</title>
 <style>
@@ -11,7 +14,7 @@ ul{margin:6px 0 0;padding-left:20px}li{margin:4px 0}.tag{display:inline-block;fo
 code{background:var(--bg);padding:1px 6px;border-radius:6px}
 </style></head><body><main>
 <h1>Boleco FC</h1>
-<p class="sub">Resumo do jogo · versão v46 · Jogo de bichinho virtual de futebol (estilo Pou) em um único arquivo HTML, em português e pensado para celular.</p>
+<p class="sub">Resumo do jogo · versão v47 · Jogo de bichinho virtual de futebol (estilo Pou) em um único arquivo HTML, em português e pensado para celular.</p>
 
 <h2>Regras de trabalho</h2>
 <section><ul>
@@ -47,12 +50,14 @@ code{background:var(--bg);padding:1px 6px;border-radius:6px}
 <li><b>Conquistas:</b> inclui "Mestre" de cada minigame, Campeão Mundial de Clubes, prêmios de temporada e lances perfeitos.</li>
 </ul></section>
 
-<h2>Minigames <span class="tag">15 jogos</span></h2>
+<h2>Minigames <span class="tag">18 jogos</span></h2>
 <section><ul>
 <li><b>Embaixadinhas</b>, <b>Pênaltis</b>, <b>Goleiro</b>, <b>Drible</b> (cones), <b>Chute ao alvo</b>, <b>Memória</b>, <b>Cabeceio</b>, <b>Cobrança de falta</b> e <b>Quiz de futebol</b>.</li>
 <li><b>Novos na parte 1 da grande atualização:</b> Passe perfeito, Ritmo da torcida e Escanteio.</li>
 <li><b>Novos na parte 2:</b> Voleio (cruzamentos dos lados, toque no tempo certo e mire longe do goleiro), Travessão (arraste para chutar, vale acertar a madeira, com vento) e Bobinho (arraste para fugir dos marcadores e pegar estrelas).</li>
+<li>Novos na parte 3: <b>Paredão</b> (rebata a bola contra um paredão de placas; placa dourada vale 3, escura precisa de 2 bolas), <b>Tabelinha</b> (deslize na direção da seta, toque na bola dourada, seta vermelha é ao contrário) e <b>Futgolfe</b> (puxe e solte como estilingue até o buraco, 6 buracos, de primeira vale 5).</li>
 <li><b>Reforma da parte 2:</b> menu novo com abas (Chute, Habilidade, Outros), estrelas e selos em cada jogo; Jogo do dia com moedas da base em dobro e 1 gema por 3 estrelas; modo Difícil (20% mais rápido, +50% de moedas, libera com 2 estrelas); Maestria por jogo (até nível 10, +2% de moedas por nível); tela final com novo recorde, quanto falta para a próxima estrela e gráfico das últimas partidas; morte súbita nos Pênaltis; missões diárias para os 6 jogos novos.</li>
+<li>Calibragem da parte 3: Bobinho com marcadores que aceleram mais devagar, mais estrelas no campo e estrelas em 18/36/58; Travessão com vento mais fraco, seta amarela que mostra o desvio, madeira um pouco mais larga e estrelas em 4/9/14.</li>
 <li>Cada jogo tem recorde, até 3 estrelas, moedas, XP e bônus de humor, nível e vínculo. Gastam energia.</li>
 <li>Também existem treinos por atributo, com desafios de corrida, setas, ritmo e circuitos.</li>
 </ul></section>
@@ -93,7 +98,7 @@ code{background:var(--bg);padding:1px 6px;border-radius:6px}
 
 <h2>Próximos passos</h2>
 <section><ul>
-<li><b>Grande atualização:</b> partes 1 e 2 entregues (v46). Falta ouvir o que achou do equilíbrio dos jogos novos (estrelas, velocidade do Bobinho, força do vento no Travessão).</li>
+<li><b>Grande atualização:</b> partes 1, 2 e 3 entregues (v47). Falta ouvir o que achou dos jogos novos (Paredão, Tabelinha, Futgolfe) e da nova calibragem do Bobinho e do Travessão.</li>
 <li><b>Ajustes gerais:</b> economia, visual, bugs e jogabilidade (falta indicar o que incomoda).</li>
 <li><b>Personagem:</b> possível versão ainda mais realista, ou um jogador humano de corpo inteiro.</li>
 </ul></section>
@@ -103,6 +108,6 @@ code{background:var(--bg);padding:1px 6px;border-radius:6px}
 <li>Um único HTML com CSS e JavaScript embutidos, sem bibliotecas; os minigames usam canvas.</li>
 <li>O save fica no <code>localStorage</code> (chave <code>boleco-fc-v1</code>) e numa cópia na conta do artefato.</li>
 <li>As atualizações entram como módulos em ordem, envolvendo funções existentes, para não quebrar o que já funciona.</li>
-<li>Dados novos da parte 2 ficam em <code>S.p2</code> (dificuldade, maestria, histórico, lances, prêmios, ranking) e são criados na migração; saves antigos abrem normalmente.</li>
+<li>Dados novos das partes 2 e 3 ficam em <code>S.p2</code> (parte 3: ch, art, chg, chn, hio, clv) (dificuldade, maestria, histórico, lances, prêmios, ranking) e em <code>S.cr</code> (ag, agt, ar, rv, cl3) e são criados na migração; saves antigos abrem normalmente.</li>
 </ul></section>
 </main></body></html>
