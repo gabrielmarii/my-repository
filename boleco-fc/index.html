@@ -5581,6 +5581,493 @@ var _xActR=xAct;
 xAct=function(c,v){if(c==="xwch"){chClaim3(+v);return}return _xActR(c,v)};
 ACH.push(["ar3","Artilheiro da liga",1,function(){return p3().art},120,3],["cl3","Rei dos clássicos: 5 vitórias",5,function(){return p3().clv},80,2],["ch3","Ouro na Copa de Habilidades",1,function(){return p3().chg},100,3],["hi3","Futgolfe: 5 gols de primeira",5,function(){return p3().hio},60,2]);
 
+/* ===== OLIMPÍADAS DO BOLECO (v48): 5 provas, rivais de outros países e quadro de medalhas ===== */
+IC.oly='<circle cx="5" cy="9" r="3.4"/><circle cx="12" cy="9" r="3.4"/><circle cx="19" cy="9" r="3.4"/><circle cx="8.5" cy="13.5" r="3.4"/><circle cx="15.5" cy="13.5" r="3.4"/>';
+IC.osp='<circle cx="15" cy="4" r="2"/><path d="m13 7-3 5 4 2-2 7"/><path d="m10 12-5 1M14 14l4 3M13 7l5 3"/>';
+IC.ojp='<circle cx="17" cy="4" r="2"/><path d="m15 7-5 3 3 4-4 5"/><path d="m15 7 4 4M13 14l6 1"/><path d="M2 21h20"/>';
+IC.ojv='<path d="M3 21 21 3"/><path d="m21 3-5 1 4 4z"/><circle cx="6" cy="14" r="2"/>';
+IC.osw='<circle cx="17" cy="6" r="2"/><path d="m4 13 5-4 4 3 3-2"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/>';
+IC.oar='<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 12 20 4M17 3h4v4"/>';
+/* provas: k chave, u unidade, lo=1 quanto menor melhor, st estrelas, top/weak faixa dos rivais */
+var OLP=[
+ {k:"c100",n:"100 metros",i:"osp",u:"s",lo:1,st:[12.2,11,10.2],top:9.85,weak:12.9,d:"Toque alternando o botão da esquerda e o da direita, o mais rápido que puder. Tocar duas vezes no mesmo lado faz o Boleco tropeçar."},
+ {k:"salto",n:"Salto em distância",i:"ojp",u:"m",st:[6.4,7.4,8.2],top:8.55,weak:6,d:"Alterne esquerda e direita para correr. Antes da tábua branca, toque em PULAR e depois toque de novo para travar o ângulo (perto de 45° é o ideal). Pisar depois da tábua anula o salto. São 3 tentativas e vale a melhor."},
+ {k:"dardo",n:"Lançamento de dardo",i:"ojv",u:"m",st:[60,72,82],top:87,weak:56,d:"Segure o dedo na tela para carregar a força, que sobe e desce sem parar. Arraste para cima ou para baixo para mudar o ângulo e solte no máximo para lançar. São 3 tentativas e vale a melhor."},
+ {k:"nado",n:"Natação 50 metros",i:"osw",u:"s",lo:1,st:[28,25,23.2],top:22.6,weak:29.5,d:"Toque na tela quando o anel encostar no círculo para dar uma braçada. Braçada no tempo certo deixa o Boleco mais rápido. O ritmo acelera no fim."},
+ {k:"arco",n:"Tiro com arco",i:"oar",u:"pontos",st:[28,37,44],top:47,weak:27,d:"Segure o dedo na tela para firmar a mira e arraste para ajustar. Solte para atirar. Segurar gasta o fôlego: demorou, a mira treme. Mire um pouco contra o vento. São 5 flechas."}];
+/* países rivais: nome, sigla, cores, prova forte, atletas fictícios */
+var OLC=[
+ ["Jamaica","JAM",["#16a34a","#facc15","#111"],"c100",["Devon Clarke","Rohan Blake","Shane Morrow","Kirk Ellison"]],
+ ["Estados Unidos","EUA",["#1d4ed8","#fff","#dc2626"],"nado",["Tyler Brooks","Jake Holden","Cody Marsh","Ryan Fuller"]],
+ ["Alemanha","ALE",["#111","#dc2626","#facc15"],"dardo",["Lukas Brandt","Jonas Kessler","Felix Raab","Timo Vogel"]],
+ ["Austrália","AUS",["#1e3a8a","#fff","#dc2626"],"nado",["Mitch Dawson","Liam Tucker","Cooper Hale","Brody Quinn"]],
+ ["Coreia do Sul","COR",["#fff","#dc2626","#1d4ed8"],"arco",["Min-jun Seo","Ji-ho Kang","Dong-hyun Baek","Woo-jin Ryu"]],
+ ["Cuba","CUB",["#1d4ed8","#fff","#dc2626"],"salto",["Yoel Duarte","Alián Pérez","Reinier Soto","Osmany Vidal"]],
+ ["Finlândia","FIN",["#fff","#2563eb","#fff"],"dardo",["Aleksi Mäkelä","Eetu Rinne","Joona Salo","Ville Lehto"]],
+ ["Japão","JPN",["#fff","#dc2626","#fff"],"arco",["Haruto Mori","Sota Ikeda","Ren Kubo","Yuto Arai"]],
+ ["França","FRA",["#1d4ed8","#fff","#dc2626"],"salto",["Hugo Lemaire","Théo Garnier","Louis Perrin","Nathan Roux"]],
+ ["Itália","ITA",["#16a34a","#fff","#dc2626"],"c100",["Marco Bellini","Luca Ferraro","Davide Conti","Matteo Riva"]],
+ ["Canadá","CAN",["#dc2626","#fff","#dc2626"],"nado",["Owen Gallant","Ethan Leclerc","Noah Pryce","Logan Tait"]],
+ ["Quênia","QUE",["#111","#dc2626","#16a34a"],"c100",["David Kiprono","Elijah Wanjala","Brian Otieno","Collins Rotich"]]];
+var OLB=["Brasil","BRA",["#16a34a","#facc15","#1d4ed8"]];
+var OLM=[["",""],["Ouro","#f5b72b"],["Prata","#c0c7d1"],["Bronze","#cd7f32"]];
+function olyS(){
+  var q=p2();
+  if(!q.oly||typeof q.oly!=="object")q.oly={};
+  var o=q.oly;
+  ["ed","g","s","b","win","pod","gm"].forEach(function(k){if(typeof o[k]!=="number")o[k]=0});
+  if(!o.rec||typeof o.rec!=="object")o.rec={};if(!o.md||typeof o.md!=="object")o.md={};
+  if(typeof o.gd!=="string")o.gd="";
+  if(o.run&&(typeof o.run!=="object"||!Array.isArray(o.run.cs)||typeof o.run.i!=="number"||o.run.i>OLP.length))o.run=null;
+  if(o.run===undefined)o.run=null;if(o.last===undefined)o.last=null;
+  return o;
+}
+var _migO=migrate;migrate=function(){_migO();olyS()};
+function olyRound(p,v){return p.k==="arco"?Math.round(v):Math.round(v*100)/100}
+function olyFmt(p,v){if(!v&&v!==0)return"-";if(p.k==="arco")return v+" pts";return(p.lo?v.toFixed(2)+" s":v.toFixed(2).replace(".",",")+" m")}
+function olyBetter(p,a,b){return p.lo?a<b:a>b}
+function olyStars(p,v){if(!v)return 0;var s=0;for(var i=0;i<3;i++)if(p.lo?v<=p.st[i]:v>=p.st[i])s=i+1;return s}
+function olyLv(o){return Math.min(9,(o||olyS()).ed)+1}
+function olyNew(){
+  var o=olyS(),ed=o.ed+1,ix=OLC.map(function(c,i){return i}),cs=[],h=hsh("oly"+ed+(o.win||0));
+  while(cs.length<7){var j=(h+cs.length*5)%ix.length;cs.push(ix.splice(j,1)[0]);h=hsh(h+"x")}
+  o.run={ed:ed,lv:olyLv(o),i:0,cs:cs,mt:{},res:[]};
+  return o.run;
+}
+function olyAth(i){
+  var r=olyS().run,p=OLP[i],d=r.lv-1,A=[];
+  r.cs.forEach(function(ci,j){
+    var c=OLC[ci],s=.3+.075*d+(c[3]===p.k?.2:0)+rn(-.15,.15);s=Math.max(0,Math.min(1.03,s));
+    A.push({nm:c[4][(r.ed+i+j)%c[4].length],c:ci,mk:olyRound(p,p.weak+(p.top-p.weak)*s)});
+  });
+  A.splice(3,0,{nm:"Boleco",c:-1,me:1,mk:0});
+  return A;
+}
+function olyCol(a){return a.c<0?OLB[2]:OLC[a.c][2]}
+function olyCode(a){return a.c<0?OLB[1]:OLC[a.c][1]}
+function olyFlagC(x,y,fw,fh,cols){for(var i=0;i<3;i++){cx.fillStyle=cols[i];cx.fillRect(x+fw*i/3,y,fw/3+.5,fh)}cx.strokeStyle="rgba(0,0,0,.35)";cx.lineWidth=1;cx.strokeRect(x,y,fw,fh)}
+function olyFlagH(c){return'<span style="display:inline-block;width:20px;height:13px;border-radius:3px;vertical-align:-2px;border:1px solid var(--line);background:linear-gradient(90deg,'+c[0]+" 0 33%,"+c[1]+" 33% 67%,"+c[2]+' 67%)"></span>'}
+function olyMedalSvg(m,z){var c=OLM[m][1];return'<svg viewBox="0 0 40 48" width="'+z+'" height="'+Math.round(z*1.2)+'"><path d="M10 0h8l6 16h-8zM30 0h-8l-6 16h8z" fill="#1d4ed8"/><path d="M14 0h4l6 16h-4zM26 0h-4l-6 16h4z" fill="#dc2626"/><circle cx="20" cy="30" r="15" fill="'+c+'" stroke="rgba(0,0,0,.25)" stroke-width="2"/><circle cx="20" cy="30" r="10" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2"/><text x="20" y="35" text-anchor="middle" font-size="13" font-weight="800" fill="rgba(0,0,0,.45)">'+m+"</text></svg>"}
+function olyBtn(x,y,bw,bh,lb,on,col){
+  cx.fillStyle="rgba(0,0,0,.28)";rr(x,y+5,bw,bh,18);
+  cx.fillStyle=on?(col||"#fde047"):"rgba(255,255,255,.88)";rr(x,y,bw,bh,18);
+  txt(lb,x+bw/2,y+bh/2,Math.min(30,bh*.42),on?"#14261a":"#14261a");
+}
+function olyRunner(x,y,col,t,sz){
+  var s=sz||1,l=Math.sin(t)*6*s;
+  cx.strokeStyle="#1f2937";cx.lineWidth=3*s;cx.lineCap="round";cx.beginPath();cx.moveTo(x,y+4*s);cx.lineTo(x+l,y+14*s);cx.moveTo(x,y+4*s);cx.lineTo(x-l,y+14*s);cx.stroke();
+  cx.fillStyle=col;rr(x-6*s,y-8*s,12*s,13*s,4*s);cir(x,y-13*s,6*s,"#e9b98f");
+}
+function olyFxEnd(g,mark,msg){g.done=1;g.fin=0;g.mark=mark;if(msg)ftx(msg,cv.width/2,cv.height*.45,"#fde047",34);snd(880,.25);vib([20,30,20])}
+var OX={};
+
+/* ---------- 100 metros ---------- */
+OX.c100=function(g,w,h){
+  var A=g.ath,I=.041*(1+.02*(EA.vel-1)),VM=.19;
+  g.x=0;g.v=0;g.last=-1;g.tm=0;g.done=0;g.fin=0;g.trip=0;g.tap=-1;g.tf=0;g.lt=0;
+  function rd(T,t){var tau=1,v=100/(T-tau*(1-Math.exp(-T/tau)));return Math.min(100,v*(t-tau*(1-Math.exp(-t/tau))))}
+  g.dn=function(px,py){
+    if(g.done||g.trip>0||py<h*.6)return;
+    var sd=px<w/2?0:1;
+    if(sd===g.last){g.trip=20;g.v*=.5;g.last=-1;ftx("Tropeçou!",w/2,h*.66,"#f87171",26);vib(40);snd(160,.15,"sawtooth");return}
+    g.last=sd;g.v=Math.min(VM,g.v+I);g.tap=sd;g.tf=7;snd(280+sd*90,.03,"square",.03);
+  };
+  g.up=function(d){
+    g.t+=d;if(g.trip>0)g.trip-=d;if(g.tf>0)g.tf-=d;
+    if(!g.done){
+      g.tm+=d/60;g.v*=Math.pow(.97,d);g.x+=g.v*d;g.lt+=g.v*d*.9;
+      if(g.x>=100){var over=(g.x-100)/Math.max(.01,g.v)/60;olyFxEnd(g,Math.round((g.tm-over)*100)/100,"Chegou!")}
+      else if(g.tm>=25)olyFxEnd(g,25,"Tempo esgotado");
+    }else g.fin+=d;
+    return g.done&&g.fin>80;
+  };
+  g.dr=function(){
+    var top=h*.14,bot=h*.58,L=A.length,lh=(bot-top)/L,x0=w*.17,x1=w*.92,i;
+    cx.fillStyle="#b45a35";cx.fillRect(0,top-10,w,bot-top+20);
+    cx.strokeStyle="rgba(255,255,255,.75)";cx.lineWidth=2;
+    for(i=0;i<=L;i++){cx.beginPath();cx.moveTo(0,top+lh*i);cx.lineTo(w,top+lh*i);cx.stroke()}
+    cx.fillStyle="#fff";cx.fillRect(x0-2,top,4,bot-top);
+    for(i=0;i<L*2;i++){cx.fillStyle=i%2?"#111":"#fff";cx.fillRect(x1,top+i*lh/2,6,lh/2);cx.fillStyle=i%2?"#fff":"#111";cx.fillRect(x1+6,top+i*lh/2,6,lh/2)}
+    var tt=g.done?g.mark:g.tm,me=null;
+    A.forEach(function(a,j){
+      var y=top+lh*(j+.5),ds=a.me?Math.min(100,g.x):rd(a.mk,Math.max(0,tt+(g.done?g.fin/60:0))),px=x0+(x1-x0)*ds/100;
+      olyFlagC(4,y-7,18,13,olyCol(a));cx.fillStyle="#fff";cx.font="800 10px Trebuchet MS,sans-serif";cx.textAlign="left";cx.fillText(olyCode(a),25,y+1);
+      if(a.me){me=[px,y];return}
+      olyRunner(px,y-2,olyCol(a)[0]==="#fff"?olyCol(a)[1]:olyCol(a)[0],ds<100&&g.t>0?ds*1.6:0,Math.min(1,lh/34));
+    });
+    if(me){cx.fillStyle="rgba(253,224,71,.25)";cx.fillRect(0,me[1]-lh/2,w,lh);petC(me[0],me[1]+lh*.5,Math.min(40,lh*1.05),g.trip>0?.5:Math.sin(g.lt*1.6)*.12)}
+    var sp=Math.round(g.v/VM*100);
+    hudTop(tt.toFixed(2)+" s",(g.done?"Final":Math.round(g.x)+" m")+" · velocidade "+sp+"%","#fde047");
+    var by=h*.66,bh=Math.min(h*.24,150),bw=w*.44,nx=g.last<0?-1:1-g.last;
+    olyBtn(w*.04,by,bw,bh,"ESQ",g.tap===0&&g.tf>0||(!g.done&&nx===0),g.trip>0?"#f87171":null);
+    olyBtn(w*.52,by,bw,bh,"DIR",g.tap===1&&g.tf>0||(!g.done&&nx===1),g.trip>0?"#f87171":null);
+    if(g.tm<1.2&&!g.done)pill("Alterne: esquerda, direita, esquerda...",w/2,by-22,"#fff");
+  };
+};
+
+/* ---------- Salto em distância ---------- */
+OX.salto=function(g,w,h){
+  var A=g.ath,I=.041*(1+.02*(EA.vel-1)),VM=.19,gy=h*.5,ppm=w/11;
+  g.att=0;g.best=0;g.marks=[];g.done=0;g.fin=0;
+  function reset(){g.ph="run";g.x=-22;g.v=0;g.last=-1;g.an=0;g.ang=0;g.at=0;g.res=null;g.tf=0;g.tap=-1;g.gap=0;g.jx=0;g.lx=0;g.af=0}
+  reset();
+  var lead=0;A.forEach(function(a){if(!a.me&&a.mk>lead)lead=a.mk});
+  function land(){
+    var vs=g.v/VM,af=Math.sin(2*g.ang),dist=Math.max(0,1+8*vs*af-g.gap);dist=Math.round(dist*100)/100;
+    g.ph="air";g.at=0;g.res=dist;g.jx=g.x;g.lx=g.x+dist+g.gap;
+  }
+  g.dn=function(px,py){
+    if(g.done)return;
+    if(g.ph==="ang"){g.ph="lock";g.ang=g.an;snd(700,.08);land();return}
+    if(g.ph!=="run"||py<h*.6)return;
+    var z=px<w/3?0:px>w*2/3?1:2;
+    if(z===2){
+      if(g.x>.2){foul("Queimou!");return}
+      g.gap=Math.max(0,-g.x);g.ph="ang";g.at=0;snd(520,.1);return;
+    }
+    if(z===g.last){g.v*=.6;g.last=-1;ftx("Tropeçou!",w/2,h*.62,"#f87171",24);vib(40);snd(160,.15,"sawtooth");return}
+    g.last=z;g.v=Math.min(VM,g.v+I);g.tap=z;g.tf=7;snd(280+z*90,.03,"square",.03);
+  };
+  function foul(m){g.ph="show";g.at=0;g.res=0;g.marks.push(0);ftx(m+" Salto nulo",w/2,h*.4,"#f87171",28);snd(150,.3,"sawtooth");vib(60)}
+  g.up=function(d){
+    g.t+=d;if(g.tf>0)g.tf-=d;
+    if(g.done){g.fin+=d;return g.fin>70}
+    if(g.ph==="run"){g.v*=Math.pow(.97,d);g.x+=g.v*d;if(g.x>.2&&g.x>1.2)foul("Passou da tábua!")}
+    else if(g.ph==="ang"){g.at+=d;var ph=(g.at/46)%2;g.an=(ph<1?ph:2-ph)*Math.PI*.44;if(g.at>230){g.ph="lock";g.ang=g.an;land()}}
+    else if(g.ph==="air"){g.at+=d;var u=Math.min(1,g.at/48);g.x=g.jx+(g.lx-g.jx)*u;if(u>=1){g.ph="show";g.at=0;g.marks.push(g.res);if(g.res>g.best){g.best=g.res}ftx(olyFmt(OLP[1],g.res),w/2,h*.4,"#fde047",34);snd(660,.2);spark(w*.35,gy,"#e9d8a6",14)}}
+    else if(g.ph==="show"){g.at+=d;if(g.at>75){g.att++;if(g.att>=3){g.done=1;g.fin=0;g.mark=g.best}else reset()}}
+    return false;
+  };
+  g.dr=function(){
+    var cam=g.x-(w*.32)/ppm,X=function(m){return(m-cam)*ppm},i;
+    cx.fillStyle="#7dd3fc";cx.fillRect(0,0,w,gy-50);
+    cx.fillStyle="#2e9a55";cx.fillRect(0,gy-50,w,50);
+    cx.fillStyle="#b45a35";cx.fillRect(Math.min(w,X(-30)),gy,Math.max(0,X(0)-X(-30)),26);
+    cx.fillStyle="#e9d8a6";cx.fillRect(X(.4),gy,X(11)-X(.4),26);
+    cx.fillStyle="#fff";cx.fillRect(X(-.2),gy,Math.max(3,.2*ppm),26);
+    cx.fillStyle="#3f8f4f";cx.fillRect(0,gy+26,w,h*.6-gy-26);
+    for(i=2;i<=10;i++){var mx=X(i);if(mx<-20||mx>w+20)continue;cx.fillStyle="rgba(0,0,0,.35)";cx.fillRect(mx-1,gy+26,2,10);cx.fillStyle="#fff";cx.font="800 11px Trebuchet MS,sans-serif";cx.textAlign="center";cx.fillText(i+" m",mx,gy+48)}
+    if(lead){var lx=X(lead);cx.fillStyle="#fde047";cx.fillRect(lx-1.5,gy-34,3,60);txt("Líder "+olyFmt(OLP[1],lead),lx,gy-44,12,"#fde047")}
+    if(g.best){var bx=X(g.best);cx.fillStyle="#4ade80";cx.fillRect(bx-1.5,gy-20,3,46)}
+    g.marks.forEach(function(m){if(m){cx.fillStyle="rgba(0,0,0,.35)";cx.beginPath();cx.ellipse(X(m),gy+6,6,3,0,0,7);cx.fill()}});
+    var py=gy,rot=0;
+    if(g.ph==="air"){var u=Math.min(1,g.at/48);py=gy-Math.sin(u*Math.PI)*(40+g.res*9)*Math.max(.3,Math.sin(2*g.ang)+.2)/1.2;rot=-.5+u}
+    else if(g.ph==="run")rot=Math.sin(g.x*3)*.12;
+    petC(X(g.x),py+4,52,rot);
+    if(g.ph==="ang"||g.ph==="lock"&&false){
+      var ox=X(g.x)+16,oy=gy-30,R=70;
+      cx.strokeStyle="rgba(255,255,255,.5)";cx.lineWidth=12;cx.beginPath();cx.arc(ox,oy,R,-Math.PI*.44,0);cx.stroke();
+      cx.strokeStyle="rgba(74,222,128,.85)";cx.beginPath();cx.arc(ox,oy,R,-Math.PI/4-.12,-Math.PI/4+.12);cx.stroke();
+      cx.strokeStyle="#fde047";cx.lineWidth=4;cx.beginPath();cx.moveTo(ox,oy);cx.lineTo(ox+Math.cos(-g.an)*R*1.15,oy+Math.sin(-g.an)*R*1.15);cx.stroke();
+      txt(Math.round(g.an*180/Math.PI)+"°",ox+R*.55,oy+16,18,"#fff");
+      pill("Toque para travar o ângulo",w/2,h*.56,"#fde047");
+    }
+    hudTop("Salto "+Math.min(3,g.att+1)+" de 3",(g.best?"Seu melhor: "+olyFmt(OLP[1],g.best):"Corra e pule antes da tábua")+" · velocidade "+Math.round(g.v/VM*100)+"%","#fde047");
+    var by=h*.66,bh=Math.min(h*.24,150),bw=w*.3,nx=g.last<0?-1:1-g.last,run=g.ph==="run";
+    olyBtn(w*.03,by,bw,bh,"ESQ",run&&(g.tap===0&&g.tf>0||nx===0));
+    olyBtn(w*.35,by,bw,bh,"PULAR",run&&g.x>-6,run&&g.x>-6?"#4ade80":null);
+    olyBtn(w*.67,by,bw,bh,"DIR",run&&(g.tap===1&&g.tf>0||nx===1));
+    if(run&&g.x<-19&&g.att===0)pill("Alterne ESQ e DIR para correr",w/2,by-22,"#fff");
+  };
+};
+
+/* ---------- Lançamento de dardo ---------- */
+OX.dardo=function(g,w,h){
+  var A=g.ath,gy=h*.56,ppm=w/30,K=1+.012*(EA.chu-1);
+  g.att=0;g.best=0;g.marks=[];g.done=0;g.fin=0;g.ang=.6;
+  var lead=0;A.forEach(function(a){if(!a.me&&a.mk>lead)lead=a.mk});
+  function reset(){g.ph="aim";g.hold=0;g.pw=0;g.ht=0;g.y0=0;g.a0=g.ang;g.at=0;g.res=0;g.jx=0;g.cam=0}
+  reset();
+  g.dn=function(px,py){if(g.done||g.ph!=="aim")return;g.hold=1;g.ht=0;g.y0=py;g.a0=g.ang;snd(400,.05)};
+  g.mv=function(px,py){if(g.hold&&g.ph==="aim"){g.ang=Math.max(.17,Math.min(1.25,g.a0+(g.y0-py)*.006))}};
+  g.ul=function(){
+    if(!g.hold||g.ph!=="aim")return;g.hold=0;
+    var p=g.pw,af=Math.sin(2*g.ang),dist=Math.max(4,(12+80*p*p*af)*K);
+    g.res=Math.round(dist*100)/100;g.ph="fly";g.at=0;snd(300+p*500,.2);vib(15);
+  };
+  g.up=function(d){
+    g.t+=d;
+    if(g.done){g.fin+=d;return g.fin>70}
+    if(g.ph==="aim"&&g.hold){g.ht+=d;var ph=(g.ht/62)%2;g.pw=ph<1?ph:2-ph}
+    else if(g.ph==="fly"){g.at+=d;var T=40+g.res*.5;if(g.at>=T){g.ph="show";g.at=0;g.marks.push(g.res);if(g.res>g.best)g.best=g.res;ftx(olyFmt(OLP[2],g.res),w/2,h*.36,"#fde047",34);snd(660,.2)}}
+    else if(g.ph==="show"){g.at+=d;if(g.at>80){g.att++;if(g.att>=3){g.done=1;g.fin=0;g.mark=g.best}else reset()}}
+    return false;
+  };
+  g.dr=function(){
+    var jx=0,jy=0,ja=-g.ang,T=40+g.res*.5;
+    if(g.ph==="fly"){var u=Math.min(1,g.at/T),H=g.res*g.res*Math.sin(g.ang)*Math.sin(g.ang)/Math.max(1,g.res*Math.sin(2*g.ang))*.9+4;jx=g.res*u;jy=4*H*u*(1-u);var du=1/T,dy=4*H*(1-2*u);ja=-Math.atan2(dy,g.res)}
+    else if(g.ph==="show"){jx=g.res;jy=0;ja=.5}
+    var cam=Math.max(-4,jx-12),X=function(m){return(m-cam)*ppm+w*.12},i;
+    cx.fillStyle="#7dd3fc";cx.fillRect(0,0,w,gy-60);cx.fillStyle="#2e9a55";cx.fillRect(0,gy-60,w,h*.62-gy+60);
+    cx.fillStyle="#b45a35";cx.fillRect(X(-30),gy,X(0)-X(-30),10);cx.fillStyle="#fff";cx.fillRect(X(0)-2,gy-4,4,16);
+    for(i=10;i<=100;i+=10){var mx=X(i);if(mx<-30||mx>w+30)continue;cx.strokeStyle="rgba(255,255,255,.6)";cx.lineWidth=2;cx.beginPath();cx.moveTo(mx,gy-6);cx.lineTo(mx,gy+16);cx.stroke();txt(i+" m",mx,gy+30,12,"#fff")}
+    if(lead){var lx=X(lead);if(lx>-10&&lx<w+10){cx.fillStyle="#fde047";cx.fillRect(lx-1.5,gy-46,3,56);txt("Líder "+Math.round(lead)+" m",lx,gy-56,12,"#fde047")}}
+    if(g.best){var bx=X(g.best);cx.fillStyle="#4ade80";cx.fillRect(bx-1.5,gy-26,3,36)}
+    var px0=X(-.5);petC(px0,gy+6,54,g.ph==="aim"&&g.hold?-.15:0);
+    var sx=g.ph==="aim"?px0+8:X(jx),sy=g.ph==="aim"?gy-44:gy-jy*ppm-6;
+    cx.save();cx.translate(sx,sy);cx.rotate(ja);cx.strokeStyle="#e5e7eb";cx.lineWidth=3;cx.beginPath();cx.moveTo(-30,0);cx.lineTo(30,0);cx.stroke();cx.fillStyle="#374151";cx.beginPath();cx.moveTo(36,0);cx.lineTo(28,-3);cx.lineTo(28,3);cx.fill();cx.restore();
+    if(g.ph==="aim"){
+      var bx2=w*.86,bt=h*.15,bh2=h*.36;
+      cx.fillStyle="rgba(0,0,0,.35)";rr(bx2-14,bt,28,bh2,12);
+      cx.fillStyle="rgba(74,222,128,.5)";rr(bx2-14,bt,28,bh2*.12,12);
+      var f=g.pw;cx.fillStyle=f>.88?"#4ade80":f>.6?"#fde047":"#f87171";rr(bx2-10,bt+bh2*(1-f)+4,20,Math.max(4,bh2*f-8),8);
+      txt("FORÇA",bx2,bt-14,12,"#fff");
+      cx.strokeStyle="rgba(255,255,255,.7)";cx.setLineDash([5,5]);cx.lineWidth=2;cx.beginPath();cx.moveTo(px0+8,gy-44);cx.lineTo(px0+8+Math.cos(-g.ang)*90,gy-44+Math.sin(-g.ang)*90);cx.stroke();cx.setLineDash([]);
+      txt(Math.round(g.ang*180/Math.PI)+"°",px0+8+Math.cos(-g.ang)*108,gy-44+Math.sin(-g.ang)*108,16,"#fff");
+      pill(g.hold?"Arraste para o ângulo · solte no máximo":"Segure o dedo na tela para carregar",w/2,h*.7,"#fde047");
+    }
+    hudTop("Lançamento "+Math.min(3,g.att+1)+" de 3",g.best?"Seu melhor: "+olyFmt(OLP[2],g.best):"Ângulo ideal: perto de 45°","#fde047");
+  };
+};
+
+/* ---------- Natação 50 metros ---------- */
+OX.nado=function(g,w,h){
+  var A=g.ath,VX=2.3*(1+.01*(EA.res-1)),VN=1.3;
+  g.x=0;g.v=1.7;g.tm=0;g.done=0;g.fin=0;g.P=42;g.c=0;g.k=0;g.q=[.6,.6,.6];g.used=-1;g.fb="";g.fbt=0;g.st=0;g.cb=0;
+  function rd(T,t){var tau=.6,v=50/(T-tau*(1-Math.exp(-T/tau)));return Math.min(50,v*(t-tau*(1-Math.exp(-t/tau))))}
+  function push(q,m,col){g.q.push(q);if(g.q.length>3)g.q.shift();g.fb=m;g.fbc=col;g.fbt=30}
+  g.dn=function(){
+    if(g.done)return;
+    var k=g.c>g.P/2?g.k+1:g.k,e=g.c>g.P/2?g.P-g.c:g.c;
+    if(k<=g.used){push(.1,"Fora do ritmo","#f87171");g.cb=0;return}
+    g.used=k;g.st++;
+    if(e<=4){push(1,"Perfeita!","#fde047");g.cb++;snd(760,.06);vib(10)}
+    else if(e<=9){push(.75,"Boa","#4ade80");g.cb++;snd(600,.05)}
+    else if(e<=15){push(.45,"Ok","#fff");g.cb=0;snd(440,.05)}
+    else{push(.12,"Fora do ritmo","#f87171");g.cb=0;snd(200,.1,"sawtooth")}
+  };
+  g.up=function(d){
+    g.t+=d;
+    if(g.done){g.fin+=d;return g.fin>80}
+    g.tm+=d/60;g.c+=d;
+    if(g.c>=g.P){g.c-=g.P;g.k++;}
+    if(g.c>15&&g.used<g.k&&g.c<g.P/2){g.used=g.k;push(0,"Perdeu a braçada","#f87171");g.cb=0}
+    g.P=g.x>35?32:g.x>18?37:42;
+    var av=(g.q[0]+g.q[1]+g.q[2])/3,vt=VN+(VX-VN)*av;g.v+=(vt-g.v)*.04*d;g.x+=g.v*d/60;
+    if(g.fbt>0)g.fbt-=d;
+    if(g.x>=50){var over=(g.x-50)/g.v;olyFxEnd(g,Math.round((g.tm-over)*100)/100,"Chegou!")}
+    else if(g.tm>=45)olyFxEnd(g,45,"Tempo esgotado");
+    return false;
+  };
+  g.dr=function(){
+    var top=h*.1,bot=h*.6,L=A.length,lw=w/L,tt=g.done?g.mark+g.fin/60:g.tm,i;
+    cx.fillStyle="#38bdf8";cx.fillRect(0,top-12,w,bot-top+24);
+    cx.fillStyle="rgba(255,255,255,.12)";for(i=0;i<8;i++)cx.fillRect(0,top+((g.t*.6+i*40)%(bot-top)),w,3);
+    for(i=1;i<L;i++){for(var j=0;j<(bot-top)/10;j++){cx.fillStyle=j%2?"#dc2626":"#fff";cx.fillRect(lw*i-2,top+j*10,4,10)}}
+    cx.fillStyle="#e5e7eb";cx.fillRect(0,top-12,w,10);cx.fillRect(0,bot+2,w,10);
+    var me=null;
+    A.forEach(function(a,j){
+      var ds=a.me?Math.min(50,g.x):rd(a.mk,tt),x=lw*(j+.5),y=bot-(bot-top)*ds/50;
+      olyFlagC(x-9,bot+16,18,12,olyCol(a));
+      if(a.me){me=[x,y];return}
+      var cc=olyCol(a),ccol=cc[0]==="#fff"?cc[1]:cc[0];
+      cx.fillStyle="rgba(255,255,255,.35)";cx.beginPath();cx.ellipse(x,y+8,lw*.3,6,0,0,7);cx.fill();
+      cir(x,y,Math.min(9,lw*.28),ccol);var sa=Math.sin(tt*7+j)*lw*.32;cx.strokeStyle="#e9b98f";cx.lineWidth=3;cx.beginPath();cx.moveTo(x-sa,y-4);cx.lineTo(x+sa,y+4);cx.stroke();
+    });
+    if(me){cx.fillStyle="rgba(253,224,71,.28)";cx.fillRect(me[0]-lw/2,top-2,lw,bot-top+4);cx.fillStyle="rgba(255,255,255,.4)";cx.beginPath();cx.ellipse(me[0],me[1]+10,lw*.4,7,0,0,7);cx.fill();petC(me[0],me[1]+22,Math.min(38,lw*1.05),Math.sin(g.t/7)*.15)}
+    hudTop(tt.toFixed(2)+" s",(g.done?"Final":Math.round(g.x)+" de 50 m")+(g.cb>2?" · sequência "+g.cb:""),"#fde047");
+    var cxp=w/2,cyp=h*.8,R=Math.min(48,h*.07),f=g.c/g.P;
+    cx.fillStyle="rgba(0,0,0,.28)";cx.beginPath();cx.arc(cxp,cyp,R*2.5,0,7);cx.fill();
+    cx.fillStyle="#0ea5e9";cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.fill();
+    cx.strokeStyle="#fff";cx.lineWidth=5;cx.beginPath();cx.arc(cxp,cyp,R,0,7);cx.stroke();
+    if(!g.done){cx.strokeStyle=f>.85||f<.1?"#fde047":"rgba(255,255,255,.85)";cx.lineWidth=5;cx.beginPath();cx.arc(cxp,cyp,R*(1+1.4*(1-f)),0,7);cx.stroke()}
+    txt("TOQUE",cxp,cyp,16,"#fff");
+    if(g.fbt>0)txt(g.fb,cxp,cyp-R*2.5-14,22,g.fbc);
+    else if(g.st<3&&!g.done)pill("Toque quando o anel encostar",cxp,cyp-R*2.5-14,"#fff");
+  };
+};
+
+/* ---------- Tiro com arco ---------- */
+OX.arco=function(g,w,h){
+  var A=g.ath,TX=w/2,TY=h*.36,TR=Math.min(w*.4,h*.22),SW=1-.02*(EA.def-1);
+  g.ar=0;g.tot=0;g.holes=[];g.done=0;g.fin=0;g.hold=0;g.br=1;g.ax=0;g.ay=0;g.p0=null;g.ph="aim";g.at=0;g.last="";
+  function wind(){g.wd=Math.round(rn(-3,3)*10)/10}
+  wind();
+  function sway(){var t=g.t,amp=(g.hold?(g.br>0?.18:1.5):1)*SW;return[(Math.sin(t*.031)*.8+Math.sin(t*.077+1)*.45)*amp*TR*.32,(Math.cos(t*.027)*.7+Math.sin(t*.059)*.45)*amp*TR*.32]}
+  g.dn=function(px,py){if(g.done||g.ph!=="aim")return;g.hold=1;g.p0=[px,py,g.ax,g.ay];snd(380,.05)};
+  g.mv=function(px,py){if(g.hold&&g.p0){g.ax=Math.max(-TR*1.2,Math.min(TR*1.2,g.p0[2]+(px-g.p0[0])*.55));g.ay=Math.max(-TR*1.2,Math.min(TR*1.2,g.p0[3]+(py-g.p0[1])*.55))}};
+  g.ul=function(){
+    if(!g.hold||g.ph!=="aim")return;g.hold=0;
+    var s=sway(),hx=TX+g.ax+s[0]+g.wd*TR*.075+rn(-2,2),hy=TY+g.ay+s[1]+rn(-2,2),r=Math.hypot(hx-TX,hy-TY),pts=Math.max(0,10-Math.floor(r/(TR/10)));
+    g.ph="fly";g.at=0;g.sh2=[hx,hy,pts];snd(500,.08);vib(10);
+  };
+  g.up=function(d){
+    g.t+=d;
+    if(g.done){g.fin+=d;return g.fin>70}
+    if(g.ph==="aim"){if(g.hold)g.br=Math.max(0,g.br-d/200);else g.br=Math.min(1,g.br+d/90)}
+    else if(g.ph==="fly"){g.at+=d;if(g.at>=16){var s=g.sh2;g.holes.push(s);g.tot+=s[2];g.ph="show";g.at=0;ftx(s[2]?"+"+s[2]:"Fora!",s[0],s[1]-24,s[2]>=9?"#fde047":s[2]?"#fff":"#f87171",30);snd(s[2]>=9?880:s[2]?520:160,.15);if(s[2]===10){g.xtra++;spark(s[0],s[1],"#fde047",14)}}}
+    else if(g.ph==="show"){g.at+=d;if(g.at>50){g.ar++;if(g.ar>=5){g.done=1;g.fin=0;g.mark=g.tot;snd(880,.25)}else{g.ph="aim";g.br=Math.min(1,g.br+.4);wind()}}}
+    return false;
+  };
+  g.dr=function(){
+    var i,RC=["#f5f5f5","#f5f5f5","#1f2937","#1f2937","#2563eb","#2563eb","#dc2626","#dc2626","#facc15","#facc15"];
+    cx.fillStyle="rgba(0,0,0,.25)";cx.fillRect(TX-6,TY+TR,12,h*.62-TY-TR);
+    for(i=0;i<10;i++){cx.fillStyle=RC[i];cx.beginPath();cx.arc(TX,TY,TR*(10-i)/10,0,7);cx.fill();cx.strokeStyle="rgba(0,0,0,.25)";cx.lineWidth=1;cx.stroke()}
+    cx.strokeStyle="rgba(0,0,0,.35)";cx.beginPath();cx.moveTo(TX-4,TY);cx.lineTo(TX+4,TY);cx.moveTo(TX,TY-4);cx.lineTo(TX,TY+4);cx.stroke();
+    g.holes.forEach(function(s){cir(s[0],s[1],4,"#111");cx.strokeStyle="#fff";cx.lineWidth=1.5;cx.beginPath();cx.moveTo(s[0],s[1]);cx.lineTo(s[0]+9,s[1]+11);cx.stroke()});
+    if(g.ph==="aim"&&!g.done){
+      var s=sway(),ax=TX+g.ax+s[0],ay=TY+g.ay+s[1];
+      cx.strokeStyle=g.hold?(g.br>0?"#4ade80":"#f87171"):"#fff";cx.lineWidth=3;cx.beginPath();cx.arc(ax,ay,16,0,7);cx.moveTo(ax-26,ay);cx.lineTo(ax-8,ay);cx.moveTo(ax+8,ay);cx.lineTo(ax+26,ay);cx.moveTo(ax,ay-26);cx.lineTo(ax,ay-8);cx.moveTo(ax,ay+8);cx.lineTo(ax,ay+26);cx.stroke();
+    }
+    if(g.ph==="fly"){var u=g.at/16,s2=g.sh2;cir(s2[0],s2[1]+(1-u)*120,3+(1-u)*6,"#7c4a1e")}
+    var wy=h*.66;
+    pill("Vento "+(g.wd===0?"parado":(g.wd>0?"→ ":"← ")+Math.abs(g.wd).toFixed(1)),w/2,wy,"#bae6fd");
+    cx.fillStyle="rgba(0,0,0,.3)";rr(w*.2,wy+24,w*.6,12,6);cx.fillStyle=g.br>.3?"#4ade80":"#f87171";rr(w*.2,wy+24,w*.6*g.br,12,6);txt("Fôlego",w/2,wy+50,13,"#fff");
+    petC(w*.22,h*.97,70,0);
+    hudTop(g.tot+" pontos","Flecha "+Math.min(5,g.ar+1)+" de 5","#fde047");
+    if(g.ar===0&&g.ph==="aim"&&!g.hold)pill("Segure, arraste para mirar e solte",w/2,h*.86,"#fde047");
+  };
+};
+
+/* ---------- fluxo: abrir, jogar, resultado e quadro de medalhas ---------- */
+var _pnO=panel;panel=function(a,b,c){$("#gpanel").classList.remove("olp");_pnO(a,b,c)};
+function olyPanel(a,b,c){panel(a,b,c);$("#gpanel").classList.add("olp")}
+(function(){var st=document.createElement("style");st.textContent=
+ "#gpanel.olp{max-height:86%;overflow:auto;box-sizing:border-box}"
+ +".olr{display:grid;grid-template-columns:22px 24px 1fr auto;gap:6px;align-items:center;padding:4px 6px;border-top:1px solid var(--line);font-size:12.5px;text-align:left}.olr.me{background:rgba(245,183,43,.22);border-radius:10px;font-weight:900}.olr b{font-family:var(--fd);font-weight:400;font-size:14px}"
+ +".olt{display:grid;grid-template-columns:22px 1fr 30px 30px 30px;gap:4px;align-items:center;padding:5px 6px;border-top:1px solid var(--line);font-size:13px;text-align:left}.olt.me{background:rgba(245,183,43,.22);border-radius:10px;font-weight:900}.olt span{text-align:center;font-weight:900}"
+ +".olh{display:flex;justify-content:center;gap:6px;margin:6px 0 10px;flex-wrap:wrap}.olh i{font-style:normal;font-size:12px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}";
+ document.head.appendChild(st)})();
+var OLA=null;
+function olyMedalsH(mt){var b=mt.BRA||[0,0,0];return'<div class="olh"><i>'+olyMedalSvg(1,12)+" "+b[0]+"</i><i>"+olyMedalSvg(2,12)+" "+b[1]+"</i><i>"+olyMedalSvg(3,12)+" "+b[2]+"</i></div>"}
+function olyIntro(){
+  var o=olyS(),r=o.run;if(!r)return;
+  var p=OLP[r.i],rec=o.rec[p.k];
+  GT="oly_"+p.k;G=null;$("#game").style.display="block";size();snUi();
+  OLA=olyAth(r.i);
+  olyPanel("Prova "+(r.i+1)+" de 5: "+p.n,p.d+olyMedalsH(r.mt)+'<div class="brk"><span>Seu recorde '+(rec?olyFmt(p,rec):"-")+"</span><span>Edição nº "+r.ed+" · rivais nível "+r.lv+"</span></div>",'<button class="btn" id="olygo">Começar prova</button><button class="btn alt" id="leave">Sair</button>');
+}
+var _mkO=mk;
+mk=function(ty){
+  if(typeof ty!=="string"||ty.indexOf("oly_")!==0||!OX[ty.slice(4)])return _mkO(ty);
+  var g={n:0,xtra:0,on:true,pz:false,cd:3,pa:[],tx:[],sh:0,t:0,ath:OLA||olyAth(olyS().run?olyS().run.i:0)};
+  OX[ty.slice(4)](g,cv.width,cv.height);
+  return g;
+};
+var _endGO=endG;
+endG=function(){
+  if(typeof GT==="string"&&GT.indexOf("oly_")===0){olyEnd();return}
+  _endGO();
+};
+function olyEnd(){
+  var g=G,o=olyS(),r=o.run;G.on=false;hud(false);
+  if(!r){$("#game").style.display="none";G=null;return}
+  var p=OLP[r.i],m=g.mark||0,A=g.ath.slice();
+  A.forEach(function(a){if(a.me)a.mk=m});
+  A.sort(function(a,b){
+    var va=a.mk||0,vb=b.mk||0;
+    if(p.lo){if(va===vb)return a.me?-1:b.me?1:0;return va-vb}
+    if(va===vb)return a.me?-1:b.me?1:0;return vb-va});
+  var pl=0;A.forEach(function(a,i){if(a.me)pl=i+1});
+  var md=m&&pl<=3?pl:0;
+  A.slice(0,3).forEach(function(a,i){if(!a.mk)return;var c=olyCode(a);if(!r.mt[c])r.mt[c]=[0,0,0];r.mt[c][i]++});
+  var rec0=o.rec[p.k],nr=m&&(!rec0||olyBetter(p,m,rec0));if(nr)o.rec[p.k]=m;
+  if(md){if(!o.md[p.k]||md<o.md[p.k])o.md[p.k]=md;o[["","g","s","b"][md]]++}
+  var co=[5,25,15,10][md]+(nr?5:0)+(g.xtra||0),st=olyStars(p,m);co+=[0,0,2,4][st];
+  r.res.push({m:m,pl:pl});r.i++;
+  S.e=clamp(S.e-3);S.h=clamp(S.h-2);S.c=clamp(S.c-2);S.f=clamp(S.f+6);
+  gain(co,6+[0,6,4,3][md]);if(md)mis("oly");
+  save();
+  snd(md?660:330,.3);if(md===1)setTimeout(function(){snd(990,.3)},180);vib(md?[30,40,30]:60);
+  var stars=[1,2,3].map(function(i){return qSt(i<=st,26)}).join("");
+  var list=A.map(function(a,i){return'<div class="olr'+(a.me?" me":"")+'"><b>'+(i+1)+"º</b>"+olyFlagH(olyCol(a))+"<div>"+a.nm+' <small style="color:var(--mute)">'+olyCode(a)+"</small></div><b>"+(a.mk?olyFmt(p,a.mk):"nulo")+"</b></div>"}).join("");
+  var last=r.i>=OLP.length,nx=last?'<button class="btn" id="olyfin">Ver quadro de medalhas</button>':'<button class="btn" id="olynext">Próxima: '+OLP[r.i].n+"</button>";
+  olyPanel(md?"Medalha de "+OLM[md][0]+"!":pl+"º lugar",(md?'<div style="margin:-4px 0 4px">'+olyMedalSvg(md,46)+"</div>":"")+'<div class="stars" style="margin-bottom:2px">'+stars+'</div><div style="font-family:var(--fd);font-size:26px;color:var(--ink)">'+(m?olyFmt(p,m):"Sem marca válida")+"</div>"+(nr?'<div class="qnr" style="margin:6px 0">Novo recorde pessoal!</div>':"")+'<div class="brk" style="margin:6px 0"><span>+'+co+" moedas</span></div>"+list+olyMedalsH(r.mt),nx+'<button class="btn alt" id="leave">Sair</button>');
+}
+function olyTable(mt,cs){
+  var T=[{c:"BRA",n:OLB[0],cl:OLB[2],m:mt.BRA||[0,0,0],me:1}];
+  cs.forEach(function(ci){var c=OLC[ci];T.push({c:c[1],n:c[0],cl:c[2],m:mt[c[1]]||[0,0,0]})});
+  T.sort(function(a,b){return b.m[0]-a.m[0]||b.m[1]-a.m[1]||b.m[2]-a.m[2]||(a.me?-1:b.me?1:0)});
+  T.forEach(function(t){t.rk=1+T.filter(function(u){return u.m[0]>t.m[0]||u.m[0]===t.m[0]&&(u.m[1]>t.m[1]||u.m[1]===t.m[1]&&u.m[2]>t.m[2])}).length});
+  return T;
+}
+function olyTableH(T,n){return'<div class="olt" style="border-top:0;color:var(--mute);font-weight:800"><span></span><div>País</div><span>'+olyMedalSvg(1,13)+"</span><span>"+olyMedalSvg(2,13)+"</span><span>"+olyMedalSvg(3,13)+"</span></div>"+T.slice(0,n||8).map(function(t){return'<div class="olt'+(t.me?" me":"")+'"><b>'+t.rk+"º</b><div>"+olyFlagH(t.cl)+" "+t.n+(t.me?" (Boleco)":"")+"</div><span>"+t.m[0]+"</span><span>"+t.m[1]+"</span><span>"+t.m[2]+"</span></div>"}).join("")}
+function olyFinal(){
+  var o=olyS(),r=o.run;if(!r)return;
+  var T=olyTable(r.mt,r.cs),me=T.filter(function(t){return t.me})[0],rk=me.rk,tot=me.m[0]+me.m[1]+me.m[2];
+  var co=[10,80,40,25][rk<=3?rk:0],gm=0;
+  if(rk===1){gm=o.gd===today()?1:3;o.gd=today();o.win++}
+  if(rk<=3)o.pod++;
+  o.ed=Math.max(o.ed,r.ed);o.gm+=gm;o.last={ed:r.ed,t:T.map(function(t){return[t.c,t.n,t.cl,t.m,t.rk,t.me?1:0]})};o.run=null;
+  gain(co,20+tot*3);S.gm+=gm;S.st.play++;S.pt+=1;mis("play");S.rt=clamp(S.rt+1);
+  if(rk===1||tot>=2)CEL=true;
+  save();
+  if(rk===1){snd(660,.2);setTimeout(function(){snd(880,.2)},160);setTimeout(function(){snd(1100,.35)},320);vib([40,60,40,60,80])}
+  var tt=rk===1?"Campeão olímpico!":rk<=3?rk+"º no quadro de medalhas":"Fim das Olimpíadas";
+  olyPanel(tt,'<div style="margin-bottom:6px">Edição nº '+r.ed+" · Brasil fez "+me.m[0]+(me.m[0]===1?" ouro, ":" ouros, ")+me.m[1]+(me.m[1]===1?" prata e ":" pratas e ")+me.m[2]+(me.m[2]===1?" bronze.":" bronzes.")+'</div><div class="brk"><span>+'+co+" moedas</span>"+(gm?"<span>+"+gm+(gm===1?" gema":" gemas")+"</span>":"")+"</div>"+olyTableH(T)+(rk===1?"":'<div class="qx">Fique em 1º no quadro para ganhar o título e gemas.</div>')+'<div class="qx">A próxima edição tem rivais nível '+olyLv(o)+".</div>",'<button class="btn" id="olyhub">Olimpíadas</button><button class="btn alt" id="leave">Voltar</button>');
+}
+$("#gpanel").addEventListener("click",function(e){
+  var id=e.target&&e.target.id;
+  if(id==="olygo"){if(S.e<5){say("Estou sem energia! Dê um cochilo e volte para as Olimpíadas.");$("#game").style.display="none";G=null;return}startG()}
+  else if(id==="olynext")olyIntro();
+  else if(id==="olyfin")olyFinal();
+  else if(id==="olyhub"){$("#game").style.display="none";G=null;if(CEL){CEL=false;celebrate()}olyMenu()}
+});
+function olyMenu(cf){
+  CUR=olyMenu;
+  var o=olyS(),r=o.run,h="";
+  h+='<p class="note" style="margin-top:0">'+ic("oly",18)+(r?"Edição nº "+r.ed+" em andamento · rivais nível "+r.lv:"Próxima: edição nº "+(o.ed+1)+" · rivais nível "+olyLv(o))+"</p>";
+  if(r){
+    h+='<div class="row" style="display:block;border-color:var(--gold)"><b>'+(r.i>=OLP.length?"Provas encerradas: veja o quadro de medalhas":"Prova "+(r.i+1)+" de 5: "+OLP[r.i].n)+"</b>"+olyMedalsH(r.mt)
+     +'<div style="display:flex;gap:8px"><button class="btn" style="flex:1;margin:0" data-a="xolys">Continuar</button><button class="btn alt" style="margin:0" data-a="xolyq">Desistir</button></div><div id="olyq"></div></div>';
+  }else{
+    h+='<button class="row" data-a="xolys" style="width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-color:var(--gold);background:linear-gradient(90deg,rgba(245,183,43,.2),transparent)">'+ic("oly",30)+'<div class="rt"><b>Começar as Olimpíadas</b><small>5 provas seguidas contra atletas de 7 países. Medalhas dão moedas e o 1º lugar no quadro dá gemas.</small></div></button>';
+  }
+  h+='<p class="note">'+ic("trophy",16)+"Provas</p>";
+  h+=OLP.map(function(p,i){var rc=o.rec[p.k],s=olyStars(p,rc),bm=o.md[p.k]||0;
+    return'<div class="row" style="padding:9px 12px'+(r&&r.i===i?";border-color:var(--gold)":"")+'">'+ic(p.i,26)+'<div class="rt"><b>'+p.n+'</b><small>Recorde '+(rc?olyFmt(p,rc):"-")+" · estrelas: "+p.st.map(function(v){return olyFmt(p,v)}).join(", ")+'</small><span class="qs" style="justify-content:flex-start">'+[1,2,3].map(function(j){return qSt(j<=s,13)}).join("")+"</span></div>"+(bm?olyMedalSvg(bm,22):"")+"</div>"}).join("");
+  h+='<p class="note">'+ic("crown",16)+'Suas medalhas</p><div class="grid">'
+   +[["Ouros",o.g],["Pratas",o.s],["Bronzes",o.b],["Títulos olímpicos",o.win],["Pódios no quadro",o.pod],["Edições",o.ed]].map(function(x){return'<div class="it" style="cursor:default"><b style="font-size:21px;font-family:var(--fd);font-weight:400">'+x[1]+"</b><small>"+x[0]+"</small></div>"}).join("")+"</div>";
+  if(o.last&&o.last.t){
+    var T=o.last.t.map(function(x){return{c:x[0],n:x[1],cl:x[2],m:x[3],rk:x[4],me:x[5]}});
+    h+='<p class="note">'+ic("oly",16)+"Último quadro de medalhas (edição nº "+o.last.ed+')</p><div class="row" style="display:block;padding:6px">'+olyTableH(T,5)+"</div>";
+  }
+  h+='<p class="note">'+ic("coin",16)+"Ouro 25, prata 15, bronze 10 e participação 5 moedas por prova. Campeão olímpico ganha 80 moedas e 3 gemas (1 gema a partir do 2º título no mesmo dia). Os rivais ficam mais fortes a cada edição.</p>";
+  sheet("Olimpíadas",h);
+}
+function olyStart(){
+  var o=olyS();
+  if(o.run&&o.run.i>=OLP.length){close();GT="oly_fim";G=null;$("#game").style.display="block";size();snUi();olyFinal();return}
+  if(!o.run){if(S.e<15){say("Estou sem energia para as Olimpíadas! Dê um cochilo.");return}olyNew();save()}
+  else if(S.e<5){say("Estou sem energia! Dê um cochilo e volte para as Olimpíadas.");return}
+  close();olyIntro();
+}
+var _xActO=xAct;
+xAct=function(c,v){
+  if(c==="xoly"){olyMenu();return}
+  if(c==="xolys"){olyStart();return}
+  if(c==="xolyq"){var q=$("#olyq");if(q)q.innerHTML='<p class="note" style="color:#ef4444">Desistir encerra esta edição sem o prêmio final. As medalhas já ganhas ficam com você.</p><button class="btn sm" data-a="xolyq2" style="background:#ef4444;color:#fff">Desistir da edição</button>';return}
+  if(c==="xolyq2"){var o=olyS();if(o.run){o.ed=Math.max(o.ed,o.run.ed);o.run=null;save()}olyMenu();return}
+  return _xActO(c,v);
+};
+var _tmO=trainMenu;
+trainMenu=function(){
+  _tmO();
+  try{
+    var o=olyS(),r=o.run,hb=$('#sheet [data-a="xqhub"]'),row='<button class="row" data-a="xoly" style="width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;border-color:#38bdf8;background:linear-gradient(90deg,rgba(56,189,248,.16),transparent)">'+ic("oly",28)+'<div class="rt"><b>Olimpíadas <i class="nw">Novo</i></b><small>'+(r?"Edição nº "+r.ed+" em andamento · "+(r.i>=OLP.length?"quadro final":"prova "+(r.i+1)+" de 5"):"100 m, salto, dardo, natação e arco contra 7 países.")+'</small></div><span class="chip">'+o.g+" "+olyMedalSvg(1,16)+"</span></button>";
+    if(hb)hb.insertAdjacentHTML("afterend",row);else{var t=$("#sheet h2");if(t)t.insertAdjacentHTML("afterend",row)}
+  }catch(e){}
+};
+var _hubO=hubMenu;
+hubMenu=function(){
+  _hubO();
+  try{
+    var o=olyS(),ns=$("#sheet").querySelectorAll("p.note"),st=null;
+    for(var i=0;i<ns.length;i++)if(/Sala de troféus/.test(ns[i].textContent)){st=ns[i];break}
+    var gr=st&&st.nextElementSibling;
+    if(gr&&gr.classList.contains("grid"))gr.insertAdjacentHTML("beforeend",[["Ouros olímpicos",o.g],["Títulos olímpicos",o.win]].map(function(x){return'<div class="it" style="cursor:default'+(x[1]?"":";opacity:.55")+'"><b style="font-size:21px;font-family:var(--fd);font-weight:400">'+x[1]+"</b><small>"+x[0]+"</small></div>"}).join(""));
+  }catch(e){}
+};
+var _rkPtsO=rkPts;rkPts=function(){var o=olyS();return _rkPtsO()+o.g*8+o.s*4+o.b*2+o.win*30};
+MP.push({id:"oly",t:"Ganhar 2 medalhas nas Olimpíadas",g:2,r:16});
+ACH.push(
+ ["ol1","Primeira medalha olímpica",1,function(){var o=olyS();return o.g+o.s+o.b},30,1],
+ ["ol2","Ouro olímpico",1,function(){return olyS().g},50,2],
+ ["ol3","Campeão olímpico",1,function(){return olyS().win},120,4],
+ ["ol4","Lenda olímpica: 25 ouros",25,function(){return olyS().g},200,6],
+ ["ol5","Recordista: 3 estrelas nas 5 provas",5,function(){var o=olyS();return OLP.filter(function(p){return olyStars(p,o.rec[p.k])===3}).length},150,5]);
+olyS();
+
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-a]");if(!el)return;
   var a=el.getAttribute("data-a").split(":"),c=a[0];
