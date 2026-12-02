@@ -6068,6 +6068,35 @@ ACH.push(
  ["ol5","Recordista: 3 estrelas nas 5 provas",5,function(){var o=olyS();return OLP.filter(function(p){return olyStars(p,o.rec[p.k])===3}).length},150,5]);
 olyS();
 
+/* ===== v49: tiro com arco e dardo não ficam mais "presos" com o arco puxado ===== */
+/* Se o toque era cancelado (gesto do sistema, notificação, app em segundo plano) ou o jogo era pausado
+   com o dedo na tela, a prova ficava esperando um soltar que nunca chegava: mira tremendo e fôlego zerado. */
+function olyHoldG(){return G&&G.on&&typeof GT==="string"&&(GT==="oly_arco"||GT==="oly_dardo")&&G.hold}
+function olyRelease(){
+  if(!olyHoldG())return;
+  G.hold=0;
+  if(GT==="oly_arco"){G.p0=null}
+  else{G.ht=0;G.pw=0}
+}
+(function(){
+  var c=document.querySelector("#game canvas"),oid=null;if(!c)return;
+  c.addEventListener("pointerdown",function(e){
+    if(typeof GT!=="string"||GT.indexOf("oly_")!==0)return;
+    oid=e.pointerId;try{c.setPointerCapture(e.pointerId)}catch(x){}
+  });
+  function cancel(e){if(e&&oid!==null&&e.pointerId!==oid)return;oid=null;olyRelease()}
+  c.addEventListener("pointercancel",cancel);
+  c.addEventListener("lostpointercapture",function(e){
+    /* soltou fora da tela do jogo: atira normalmente em vez de travar */
+    if(oid===null||e.pointerId!==oid)return;oid=null;
+    if(olyHoldG()&&!G.pz&&G.cd<=0&&G.ul){var r=c.getBoundingClientRect();G.ul(e.clientX-r.left,e.clientY-r.top)}
+  });
+  c.addEventListener("pointerup",function(e){if(e.pointerId===oid)oid=null});
+  document.addEventListener("visibilitychange",function(){if(document.hidden)olyRelease()});
+  window.addEventListener("blur",function(){olyRelease()});
+})();
+var _pzO49=pauseG;pauseG=function(){olyRelease();_pzO49()};
+
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-a]");if(!el)return;
   var a=el.getAttribute("data-a").split(":"),c=a[0];
