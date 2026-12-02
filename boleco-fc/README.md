@@ -23,8 +23,9 @@ use o Código de backup do jogo para levar o save de um lugar para outro.
 ## Gerar o APK
 
 O APK é gerado pela aba **Actions** do GitHub (workflow "Boleco FC - gerar APK"), sempre que o jogo
-ou a pasta `android/` mudam na `main`, ou quando você clica em **Run workflow**. O arquivo sai em
-**Artifacts** no fim da execução, dentro de um .zip.
+ou a pasta `android/` mudam na `main`, ou quando você clica em **Run workflow**. O APK é publicado numa **Release** do GitHub. Link direto, sempre da versão mais nova:
+**https://github.com/gabrielmarii/my-repository/releases/latest/download/BolecoFC.apk**
+(Ele também fica em Artifacts, dentro de um .zip.)
 
 ### A chave de assinatura (importante)
 
