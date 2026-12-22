@@ -6331,6 +6331,366 @@ ACH.push(["en5","Papai Boleco: 25 presentes numa entrega",25,function(){return S
   },4000);
 })();
 
+/* ===== v53: Superliga (pontos corridos, chave, rivais com estilo e craque, prêmios) e Sala de Troféus ===== */
+/* ---------- rivais: estilo, ponto fraco e craque, sempre os mesmos para cada clube ---------- */
+STY.push(["Rápido",.03,.03,-.05],["Chutador",.06,-.02,-.03],["Técnico",-.02,.06,-.03]);
+PN[6]="Oitavas de final";PN[7]="Quartas de final";PN[8]="Semifinal";PN[9]="Final";
+/* por estilo: tática que funciona, tática que atrapalha, descrição */
+var RVS=[["","","Não tem ponto fraco claro."],
+ ["c","a","Ataca com muita gente e deixa espaço atrás."],
+ ["a","c","Fecha a defesa e espera o seu erro."],
+ ["d","a","Corre muito quando encontra campo aberto."],
+ ["d","c","Chuta de qualquer lugar."],
+ ["a","d","Troca passes e fica com a bola."]],
+ RVC=[["mat","Goleador","faz a maioria dos gols do time"],["par","Goleiro paredão","deixa mais difícil marcar gols"],["mae","Maestro","manda no meio-campo"],["xer","Xerife","segura a defesa"],["dec","Decisivo","cresce depois dos 75 minutos"]],
+ RVA=["Juninho","Tonhão","Edinho","Rafa","Betinho","Marcão","Lipe","Danilo","Kauê","Vitinho","Sandro","Neco","Igor","Teco","Zé","Luan"],
+ RVB=["Trovão","Canhota","Relâmpago","Gaúcho","Pantera","Muralha","Foguete","Maestrino","Bahia","Capixaba","Faísca","Tornado","Mineiro","Cometa","Gelo","Marreta"];
+function rvH(n,k){var h=hsh(n+"#"+k);h^=h>>>13;h=Math.imul(h,2654435761)>>>0;return(h^h>>>15)>>>0}
+/* nome do craque: fixo por clube e sem repetir entre os clubes conhecidos */
+var RVN=null;
+function rvRaw(k){k%=256;return RVA[k%16]+" "+RVB[k>>4]}
+function rvNm(n){
+  if(!RVN){RVN={};var U={};OPN.concat([].concat.apply([],CRN),FZB.map(fzTN)).forEach(function(c){if(RVN[c])return;var k=rvH(c,"a");while(U[rvRaw(k)])k++;U[RVN[c]=rvRaw(k)]=1})}
+  return RVN[n]||rvRaw(rvH(n,"a"));
+}
+function rvP(n){
+  var c=RVC[rvH(n,"c")%5],nm=rvNm(n),i=rvH(n,"p")%PLN.length,a=PLN[i],b=PLN[(i+1+rvH(n,"q")%(PLN.length-1))%PLN.length],d=c[0];
+  return{y:1+rvH(n,"y")%5,c:{n:nm,k:d},pl:d==="par"?[a,b,PLN[(i+5)%PLN.length]]:d==="xer"?[a,b,nm]:[nm,a,b]};
+}
+function rvC(T){return T.c?RVC.filter(function(x){return x[0]===T.c.k})[0]:null}
+function rvTip(y){var r=RVS[y]||RVS[0];return r[0]?r[2]+" Boa tática: <b>"+pk(TAC,r[0])[1]+"</b>. Evite: <b>"+pk(TAC,r[1])[1]+"</b>.":r[2]}
+function rvHtml(T){var c=rvC(T);return c?'<div class="row" style="padding:9px 12px;border-color:var(--gold)">'+ic("star",24)+'<div class="rt"><b>'+T.c.n+" · "+c[1]+"</b><small>O craque deles "+c[2]+".</small></div></div>"+'<p class="note" style="display:block">Time '+STY[T.y][0].toLowerCase()+". "+rvTip(T.y)+"</p>":""}
+var _attackV53=attackM;
+attackM=function(M,my,op,pm){
+  var T=M.op,k=T&&T.c&&T.c.k,n;
+  if(!k)return _attackV53(M,my,op,pm);
+  var a={atk:my.atk,mid:my.mid,def:my.def},b={atk:op.atk,mid:op.mid,def:op.def},r=RVS[T.y]||RVS[0],e=M.tc===r[0]?.04:M.tc===r[1]?-.035:0;
+  a.atk+=e;a.mid+=e;a.def+=e;
+  if(k==="mat")b.atk+=.02;else if(k==="par")a.atk-=.035;else if(k==="mae")b.mid+=.045;else if(k==="xer")b.def+=.03;else if(k==="dec"&&M.cl>=75)b.atk+=.09;
+  n=M.ev.length;_attackV53(M,a,b,a.mid/(a.mid+b.mid));
+  if(k==="par")for(;n<M.ev.length;n++)if(M.ev[n].t==="s"&&M.ev[n].i===0)M.ev[n].x=M.ev[n].x.replace("O goleiro do "+T.n,T.c.n+", goleiro do "+T.n+",").replace("O goleiro (do ","O goleiro (");
+};
+var _opNV53=opN;opN=function(T){return T.c&&T.c.k==="mat"&&Math.random()<.4?T.pl[0]:_opNV53(T)};
+/* amigo no Campeonato: o id dele ocupava o lugar dos últimos jogos e a tela não abria */
+var _ensTV53=ensureTeam;ensureTeam=function(T){if(T.fr&&!Array.isArray(T.fr)){T.fid=T.fr;T.fr=null}_ensTV53(T)};
+var _cupInitV53=cupInit;
+cupInit=function(){_cupInitV53();S.cp.tm.forEach(function(T){var p=rvP(T.n);T.y=p.y;T.c=p.c;T.pl=p.pl})};
+var _cupMenuV53=cupMenu;
+cupMenu=function(){
+  _cupMenuV53();CUR=cupMenu;
+  if(CT===0){var T=S.cp.tm[S.cp.ph],c=$("#sheet .cmpr");if(T&&T.c&&c){c.insertAdjacentHTML("beforebegin",rvHtml(T));var b=$("#sheet .row+.row .rt+.rt b");if(b&&/Craque/.test(b.parentNode.textContent))b.textContent=T.c.n+" · "+T.pw}}
+};
+/* ---------- estado: S.p2.tp ---------- */
+var TPN=20,TPR=7,TPK=16,TPH=["Oitavas de final","Quartas de final","Semifinal","Final"],TPSD=[1,16,8,9,4,13,5,12,2,15,7,10,3,14,6,11],TPT=0,TPV=null,
+ TPW=[25,40,60,200],TPPZ=[[60,2],[40,1],[40,1],[40,1],[25,0],[25,0],[25,0],[25,0]];
+BALLS.push({id:"bsl",n:"Bola do Campeão",f:"#f5c542",p:"#5b21b6",ev:"sl"});
+function tpS(){
+  var q=p2(),o=q.tp;
+  if(!o||typeof o!=="object"||Array.isArray(o))o=q.tp={};
+  ["n","t","ar","v","j","bp","bg","fn"].forEach(function(k){if(typeof o[k]!=="number"||!isFinite(o[k]))o[k]=0});
+  if(!Array.isArray(o.h))o.h=[];
+  if(o.st&&(!Array.isArray(o.tm)||o.tm.length!==TPN||!Array.isArray(o.tb)||o.tb.length!==TPN||!o.sc||!Array.isArray(o.br)||!Array.isArray(o.rs)||!Array.isArray(o.ec)))o.st="";
+  return o;
+}
+function tpTm(i){var o=tpS(),x=o.tm[i],p=rvP(x[0]);return{n:x[0],s:x[1],y:p.y,c:p.c,pl:p.pl,pw:Math.round(x[1]*100+7),fr:[]}}
+function tpNm(i){return tpS().tm[i][0]}
+function tpNew(){
+  var o=tpS(),i,A=S.at||EA,av=((A.vel+A.chu+A.dri+A.def+A.res)/5||1),my=.22+av/10*.65,up=Math.min(6,o.t)*.014,
+   lo=.195+.55*Math.max(0,my-.285)+up,hi=lo+.22,F=shuf(fzFrList()).slice(0,3).map(fzTN),nm=F.slice(),cr=[].concat.apply([],CRN);
+  shuf(OPN).slice(0,8).concat(shuf(cr)).forEach(function(n){if(nm.length<TPN-1&&nm.indexOf(n)<0)nm.push(n)});
+  function pw(n){for(var d=0;d<4;d++)if(CRN[d].indexOf(n)>-1)return d*30+rvH(n,"w")%30;return rvH(n,"w")%120}
+  nm.sort(function(a,b){return pw(a)-pw(b)});
+  var L=shuf(nm.map(function(n,i){return[n,Math.round((lo+(hi-lo)*i/(TPN-2))*1000)/1000]}));
+  o.n++;o.st="l";o.tm=[["Boleco FC",0]].concat(L);o.rd=0;o.k=0;o.br=[];o.rs=[];o.sc={};o.ec=[];o.lm=null;o.ps=0;o.co=0;o.gm=0;o.last=null;o.bx=0;
+  o.tb=[];for(i=0;i<TPN;i++)o.tb.push([0,0,0,0,0,0,""]); /* v e d gp gc p forma */
+}
+function tpEnsure(){var o=tpS();if(!o.st)tpNew();return o}
+function tpFix(r){var a=[],i,R=[];for(i=1;i<TPN;i++)a.push(i);for(i=0;i<r;i++)a.unshift(a.pop());a.unshift(0);for(i=0;i<TPN/2;i++)R.push([a[i],a[TPN-1-i]]);return R}
+function tpOpI(){var o=tpS();if(o.st==="l")return tpFix(o.rd)[0][1];if(o.st==="k"){var b=o.br[o.k],i=b.indexOf(0);return b[i^1]}return-1}
+function tpSort(){
+  var o=tpS(),ix=o.tb.map(function(_,i){return i});
+  return ix.sort(function(a,b){var A=o.tb[a],B=o.tb[b];return B[5]-A[5]||(B[3]-B[4])-(A[3]-A[4])||B[3]-A[3]||B[0]-A[0]||(tpNm(a)<tpNm(b)?-1:1)});
+}
+function tpUp(i,f,a){var r=tpS().tb[i];r[3]+=f;r[4]+=a;if(f>a){r[0]++;r[5]+=3}else if(f===a){r[1]++;r[5]++}else r[2]++;r[6]=(r[6]+(f>a?"V":f===a?"E":"D")).slice(-3)}
+function tpGol(i,n,k){var c=tpS().sc,x=i+"|"+n;c[x]=(c[x]||0)+(k||1)}
+function tpGols(i,g){var T=tpTm(i),k;for(k=0;k<g;k++)tpGol(i,opN(T))}
+function tpArt(){var c=tpS().sc;return Object.keys(c).map(function(x){var p=x.split("|");return{i:+p[0],n:p[1],g:c[x]}}).sort(function(a,b){return b.g-a.g||a.i-b.i||(a.n==="Boleco"?-1:b.n==="Boleco"?1:a.n<b.n?-1:1)})}
+function tpSim(a,b,ko){
+  var A=tpTm(a),B=tpTm(b),d=A.s-B.s,x=poi(1.3+d*3+(STY[A.y][1]-STY[B.y][3])*2),y=poi(1.3-d*3+(STY[B.y][1]-STY[A.y][3])*2),r=[x,y];
+  tpGols(a,x);tpGols(b,y);
+  if(ko&&x===y){var w=Math.random()<.5+d,l=pick([2,3,3,4]);r.push(w?l+1:l,w?l:l+1)}
+  return r;
+}
+function tpWon(r){return r[0]>r[1]||(r[0]===r[1]&&r[2]>r[3])}
+function tpPay(c,g,x){var o=tpS();gain(c,x||0);S.gm+=g||0;o.co+=c;o.gm+=g||0}
+/* joga os outros jogos da fase e monta a próxima */
+function tpKo(mine){
+  var o=tpS(),b=o.br[o.k],R=[],nx=[],i,r;
+  for(i=0;i<b.length;i+=2){
+    if(mine&&b[i]===0)r=mine;else if(mine&&b[i+1]===0)r=mine.length>2?[mine[1],mine[0],mine[3],mine[2]]:[mine[1],mine[0]];
+    else r=tpSim(b[i],b[i+1],true);
+    R.push(r);nx.push(tpWon(r)?b[i]:b[i+1]);
+  }
+  o.rs[o.k]=R;o.br[o.k+1]=nx;o.k++;
+}
+/* fecha a temporada: termina a chave, entrega prêmios e grava no histórico */
+function tpEnd(lbl){
+  var o=tpS(),aw=[],a,f,ch,vi,me=[0,0,0,0,0];
+  while(o.k<4)tpKo(null);
+  ch=o.br[4][0];f=o.br[3];vi=f[0]===ch?f[1]:f[0];o.st="e";
+  a=tpArt()[0];
+  if(a&&a.i===0){o.ar++;aw.push(["Artilheiro da temporada: "+a.n,60,2]);tpPay(60,2,10)}
+  if(ch===0){
+    o.t++;S.cd.fp++;tpPay(TPW[3],12,40);tkAdd(10);aw.push(["Campeão da Superliga",TPW[3],12],["Pacote de cartas premium",0,0]);
+    if(giveCos("ball","bsl"))aw.push(["Bola do Campeão (exclusiva)",0,0]);
+    if(!o.ec.some(function(x){return x[4]==="D"})){aw.push(["Campanha invicta",60,2]);tpPay(60,2,0)}
+  }
+  o.ec.forEach(function(x){me[x[4]==="V"?0:x[4]==="E"?1:2]++;me[3]+=x[2];me[4]+=x[3]});
+  var r=o.rs[3][0],s=f[0]===ch?r:[r[1],r[0]].concat(r.length>2?[r[3],r[2]]:[]),mb=tpArt().filter(function(x){return x.i===0&&x.n==="Boleco"})[0];
+  o.h.unshift({n:o.n,d:today(),ps:o.ps,l:lbl,ch:tpNm(ch),vi:tpNm(vi),fs:s[0]+" x "+s[1]+(s.length>2?" ("+s[2]+" x "+s[3]+" pên.)":""),ar:a?[a.n,tpNm(a.i),a.g]:null,bg:mb?mb.g:0,r:me,co:o.co,gm:o.gm,aw:aw.map(function(x){return x[0]}),
+   m:o.ec.map(function(x){return x[0]+" · "+x[1]+" · "+x[2]+" x "+x[3]+(x[5]?" ("+x[5]+" pên.)":"")})});
+  o.h=o.h.slice(0,20);
+  return aw;
+}
+function tpAfter(M,w){
+  /* ganchos que toda partida do jogo tem: missões diárias, fichas, amigos, museu */
+  pdc("m");pdc("g",M.sc[0]);if(w)pdc("w");if(w)tkAdd(1);evoUse();
+  try{fzRec(M.op.n,w?"w":M.sc[0]===M.sc[1]&&!M.pen?"d":"l")}catch(e){}
+  museCheck();secCheck();
+}
+function tpRec(M,lbl){
+  var o=tpS(),s=M.sc,pn=M.pen,w=s[0]>s[1]||(s[0]===s[1]&&pn&&pn[0]>pn[1]),r=w?"V":s[0]===s[1]&&!pn?"E":"D";
+  o.ec.push([lbl,M.op.n,s[0],s[1],r,pn?pn[0]+" x "+pn[1]:""]);o.j++;if(w)o.v++;
+  if(s[0]-s[1]>o.bg){o.bg=s[0]-s[1];o.bgs=s[0]+" x "+s[1]+" contra "+M.op.n}
+  M.gl.forEach(function(g){tpGol(g[1]?tpOpI():0,g[2])});
+  return r;
+}
+function tpCost(c){
+  if(LV&&LV.on&&!LV.pz)return false;
+  if(S.sleep)wake();
+  if(S.e<c){say("Estou sem energia para o jogo! Descanse antes.");return false}
+  return true;
+}
+function tpSpend(c){S.e=clamp(S.e-c);S.h=clamp(S.h-c*.4);S.st.play++;S.pt+=1;mis("play")}
+/* ---------- rodada da tabela: jogo rápido, com lance decisivo ---------- */
+function tpRound(lb,ldr){
+  var o=tpS();if(o.st!=="l"||!tpCost(10))return;
+  tpSpend(10);
+  var p0=o.rd?tpSort().indexOf(0)+1:0,opi=tpOpI(),M=newMatch(0),fx=tpFix(o.rd),rs=[],r,co,h,k;
+  M.op=tpTm(opi);M.mo=M.mo.map(function(x){return x+(lb||0)/100});simAll(M);
+  r=tpRec(M,"Rodada "+(o.rd+1));tpUp(0,M.sc[0],M.sc[1]);tpUp(opi,M.sc[1],M.sc[0]);
+  for(k=1;k<fx.length;k++){var s=tpSim(fx[k][0],fx[k][1]);tpUp(fx[k][0],s[0],s[1]);tpUp(fx[k][1],s[1],s[0]);rs.push([fx[k][0],fx[k][1],s[0],s[1]])}
+  o.rd++;co=r==="V"?12:r==="E"?6:3;tpPay(co,0,r==="V"?10:6);
+  var ps=tpSort().indexOf(0)+1,fim=o.rd>=TPR,qh="",aw=[];
+  if(fim){
+    o.ps=ps;if(!o.bp||ps<o.bp)o.bp=ps;
+    var pz=TPPZ[ps-1]||(ps<=TPK?[15,0]:[8,0]);tpPay(pz[0],pz[1],10);
+    var ix=tpSort();o.br=[TPSD.map(function(x){return ix[x-1]})];o.rs=[];o.k=0;
+    if(ps<=TPK){o.st="k";qh='<div class="qual">'+ic("trophy",22)+" Classificado em "+ps+"º!</div>"}
+    else{aw=tpEnd("Parou na tabela, em "+ps+"º");qh='<div class="row"><div class="rt"><b>Fora do mata-mata: '+ps+"º lugar</b><small>Só os 16 primeiros passam. A temporada seguinte já pode começar.</small></div></div>"}
+    qh+='<p class="note">Prêmio pela posição: '+pz[0]+" moedas"+(pz[1]?" e "+pz[1]+(pz[1]>1?" gemas":" gema"):"")+".</p>";
+  }
+  tpAfter(M,r==="V");if(r==="V"||(fim&&ps<=TPK))celebrate();save();ui();
+  h=qh+tpScore(M,r)+(ldr>=0?'<p class="note" style="justify-content:center">'+ic("bolt",16)+"Lance decisivo: "+LDN[ldr]+(lb?" · +"+lb+" de força":"")+"</p>":"")
+   +'<div class="row"><div class="rt"><b>'+(ps<p0?"Subiu de "+p0+"º para "+ps+"º":ps>p0&&p0?"Caiu de "+p0+"º para "+ps+"º":"Está em "+ps+"º")+"</b><small>Rodada "+o.rd+" de "+TPR+' concluída</small></div><span class="chip">+'+co+" "+ic("coin",18)+"</span></div>"+tpAw(aw)
+   +'<button class="btn" data-a="xtp" style="width:100%">'+(!fim?"Próxima rodada":ps<=TPK?"Ver a chave do mata-mata":"Ver a chave da temporada")+"</button>"
+   +'<p class="note" style="margin:12px 0 4px">Outros jogos da rodada</p>'+rs.map(function(x){return'<div class="tpo"><span>'+tpNm(x[0])+"</span><b>"+x[2]+" x "+x[3]+"</b><span>"+tpNm(x[1])+"</span></div>"}).join("");
+  TPT=0;sheet("Fim de jogo",h);if(r==="V")burst("conf",16);
+}
+function tpAw(aw){return aw.map(function(x){return'<div class="row deal" style="padding:8px 12px">'+ic("star",22)+'<div class="rt"><b>'+x[0]+"</b></div>"+(x[1]?'<span class="chip">+'+x[1]+" "+ic("coin",16)+(x[2]?" +"+x[2]+" "+ic("gem",16):"")+"</span>":"")+"</div>"}).join("")}
+function tpScore(M,r){
+  var gs=[[],[]],st=M.st;M.gl.forEach(function(g){gs[g[1]].push(g[2]+" "+g[0]+"′")});
+  return'<div class="sbd">'+crestMe(44)+"<span>"+M.sc[0]+" x "+M.sc[1]+"</span>"+crest(M.op.n,44)+'</div><p class="note" style="justify-content:center"><b>'+(r==="V"?"Vitória":r==="E"?"Empate":"Derrota")+"</b> contra "+M.op.n+(M.pen?" · pênaltis "+M.pen[0]+" x "+M.pen[1]:"")+"</p>"
+   +(M.gl.length?'<p class="note" style="justify-content:center;text-align:center;display:block">'+(gs[0].length?"<b>Boleco FC:</b> "+gs[0].join(", "):"")+(gs[0].length&&gs[1].length?"<br>":"")+(gs[1].length?"<b>"+M.op.n+":</b> "+gs[1].join(", "):"")+"</p>":"")
+   +sbar("Finalizações",st.sh[0],st.sh[1])+sbar("No alvo",st.on[0],st.on[1])+'<div style="height:10px"></div>';
+}
+/* ---------- mata-mata: partida ao vivo com o mesmo motor do Campeonato ---------- */
+function tpLive(){
+  var o=tpS();if(o.st!=="k")return;
+  if(o.lm){tpResume();return}
+  if(!tpCost(20))return;
+  tpSpend(20);ui();
+  var M=newMatch(6+o.k);M.op=tpTm(tpOpI());M.tp=1;
+  M.ev.push({m:0,ml:"0",t:"ko",i:0,x:"Começa o jogo! Boleco FC x "+M.op.n+".",sc:[0,0]});
+  o.lm=M;save();LV={M:M,on:true,ph:"h1",skip:false,tm:null,pz:false};liveShow();LV.tm=setTimeout(cupTick,500);
+}
+function tpResume(){
+  var M=tpS().lm;if(!M)return;
+  if(LV&&LV.on&&LV.M!==M&&!LV.pz)return;
+  if(!LV||LV.M!==M||!LV.on)LV={M:M,on:true,ph:M.lp||"h1",skip:false,tm:null,pz:false};
+  LV.pz=false;LV.on=true;clearTimeout(LV.tm);
+  if(LV.ph==="ht")halfSheet();else if(LV.ph==="pen")penShow();else{liveShow();LV.tm=setTimeout(cupTick,500)}
+}
+var _cupSaveV53=cupSave;cupSave=function(M){if(M.tp){tpS().lm=M;save("t")}else _cupSaveV53(M)};
+var _cupResV53=cupResume;cupResume=function(){if(LV&&LV.on&&LV.M.tp&&$("#sheet").classList.contains("on")&&CUR!==cupMenu){tpResume();return}_cupResV53()};
+var _cupFinV53=cupFinish;
+cupFinish=function(s){
+  var M=LV&&LV.M;if(!M||!M.tp)return _cupFinV53(s);
+  if(M.done)return;M.done=true;LV.on=false;clearTimeout(LV.tm);
+  var o=tpS(),k=o.k,r=tpRec(M,TPH[k]),w=r==="V",aw=[],co=w?(k<3?TPW[k]:0):10,mine=M.sc.concat(M.pen||[]),opn=M.op.n;
+  o.lm=null;if(k===3)o.fn++;
+  if(co)tpPay(co,0,w?20:10);
+  tpKo(mine);
+  if(!w||k===3)aw=tpEnd(w?"Campeão":k===3?"Vice-campeão":"Caiu "+["nas oitavas","nas quartas","na semifinal"][k]);
+  tpAfter(M,w);TPT=0;
+  if(w){celebrate();if(k===3)setTimeout(function(){fireworks(4)},800)}
+  save();ui();
+  var champ=w&&k===3,nx=w&&!champ?tpTm(tpOpI()):null,ch=o.st==="e"?tpNm(o.br[4][0]):"";
+  sheet(champ?"Campeão da Superliga!":"Fim de jogo",(champ?'<div class="cer"><div class="cf">'+tpConf()+"</div>"+trSvg("#f5b72b",1,96)+'<h3 style="font-family:var(--fd);font-weight:400;font-size:24px;margin:4px 0">CAMPEÃO!</h3></div>':w?'<div class="qual">'+ic("trophy",22)+" Classificado: "+TPH[k+1]+"!</div>":"")
+   +tpScore(M,r)+(co?'<div class="row"><div class="rt"><b>'+(w?"Prêmio da fase":"Prêmio de participação")+'</b></div><span class="chip">+'+co+" "+ic("coin",18)+"</span></div>":"")+tpAw(aw)
+   +(nx?'<div class="row">'+crest(nx.n,34)+'<div class="rt"><b>Próximo: '+nx.n+"</b><small>"+TPH[k+1]+" · time "+STY[nx.y][0].toLowerCase()+" · craque "+nx.c.n+"</small></div></div>":"")
+   +(!w?'<p class="note" style="display:block">'+opn+" passou desta vez. O campeão da temporada foi o <b>"+ch+"</b>.</p>":"")
+   +'<button class="btn" data-a="xtp" style="width:100%">'+(o.st==="e"?"Ver a chave final":"Ver a chave")+"</button>"+(champ?'<button class="btn alt" data-a="xtptr" style="width:100%;margin-top:8px">Sala de Troféus</button>':""));
+  if(w)burst("conf",24);
+};
+function tpConf(){var c="",i,col=["#ef4444","#facc15","#22c55e","#3b82f6","#ec4899","#f97316"];for(i=0;i<26;i++)c+='<i style="left:'+((i*37)%100)+"%;background:"+col[i%6]+";animation-delay:"+((i%9)*.3)+"s;animation-duration:"+(2.2+(i%5)*.35)+'s"></i>';return c}
+/* ---------- chave ---------- */
+var TPG=["Real","Atlético","Sporting","Grêmio","Cruzeiro","União","Esporte","Nacional","Juventude","Estrela"];
+function tpShort(){
+  var o=tpS(),U={},R=[];
+  o.tm.forEach(function(x,i){
+    if(!i){R.push("Boleco");U.Boleco=1;return}
+    var w=x[0].split(" ").filter(function(s){return !/^(d[aeo]s?|FC|SC|AC|United)$/.test(s)}),a=w[0],z=w[w.length-1];
+    if(TPG.indexOf(a)>-1)a=z;if(U[a])a=z;if(U[a])a=w[0];
+    if(a.length>9)a=a.slice(0,8)+".";U[a]=1;R.push(a);
+  });
+  return R;
+}
+function tpBr(br,rs,k){
+  var X=[0,104,198,286],W=[92,82,76,74],sn=tpShort(),s='<svg viewBox="0 0 360 '+(8*47+22)+'" width="100%" style="display:block;max-width:560px;margin:0 auto" role="img" aria-label="Chave do mata-mata">',c,i,j,cy,b,r,y,id,won,me,t;
+  function mid(c,i){return c?(mid(c-1,2*i)+mid(c-1,2*i+1))/2:22+47*i+20}
+  ["Oitavas","Quartas","Semi","Final"].forEach(function(t,c){s+='<text x="'+(X[c]+W[c]/2)+'" y="11" text-anchor="middle" font-size="11" font-weight="800" style="fill:var('+(c===k?"--acc":"--mute")+')">'+t+"</text>"});
+  for(c=0;c<4;c++)for(i=0;i<8>>c;i++){
+    cy=mid(c,i);b=br[c]||[];r=rs[c]&&rs[c][i];me=b[2*i]===0||b[2*i+1]===0;
+    if(c<3){var ny=mid(c+1,i>>1);s+='<path d="M'+(X[c]+W[c])+" "+cy+"H"+(X[c+1]-6)+"V"+ny+"H"+X[c+1]+'" fill="none" style="stroke:var('+(me&&r&&tpWon(b[2*i]===0?r:[r[1],r[0],r[3],r[2]])?"--acc":"--line")+')" stroke-width="2"/>'}
+    s+='<rect x="'+X[c]+'" y="'+(cy-20)+'" width="'+W[c]+'" height="40" rx="8" style="fill:var(--bg);stroke:var('+(me?"--acc":"--line")+')" stroke-width="'+(me?2:1)+'"/>';
+    for(j=0;j<2;j++){
+      id=b[2*i+j];y=cy-(j?-14:5);
+      if(id===undefined){s+='<text x="'+(X[c]+W[c]/2)+'" y="'+y+'" text-anchor="middle" font-size="10" style="fill:var(--mute)">a definir</text>';continue}
+      won=r&&(j?!tpWon(r):tpWon(r));
+      s+='<g opacity="'+(r&&!won?.5:1)+'">'+cr(tpNm(id),13).replace("<svg ",'<svg x="'+(X[c]+4)+'" y="'+(y-11)+'" ')
+       +'<text x="'+(X[c]+20)+'" y="'+y+'" font-size="10.5" font-weight="800" style="fill:var('+(id===0?"--acc":"--ink")+')">'+(c?sn[id].length>8?sn[id].slice(0,7)+".":sn[id]:sn[id])+"</text>"
+       +(r?'<text x="'+(X[c]+W[c]-4)+'" y="'+y+'" text-anchor="end" font-size="10.5" font-weight="800" style="fill:var(--ink)">'+r[j]+(r.length>2?'<tspan font-size="7.5" dy="-3">'+r[2+j]+"</tspan>":"")+"</text>":"")+"</g>";
+    }
+  }
+  return s+"</svg>";
+}
+/* ---------- telas ---------- */
+function tpOdds(T,ph){var w=0,i,M;for(i=0;i<80;i++){M=newMatch(ph);M.op=T;simAll(M);if(M.sc[0]>M.sc[1])w++;else if(ph&&M.sc[0]===M.sc[1])w+=.5}return Math.round(w/80*100)}
+function tpCard(o){
+  var T=tpTm(tpOpI()),C=S.cp,my=mySec(C.tc,C.fm),op=opSec(T),ko=o.st==="k",h;
+  h='<div class="row" style="justify-content:space-around;text-align:center"><div>'+crestMe(46)+"<br><b>Boleco FC</b><br><small>Força "+ovr(my)+'</small></div><div style="font-family:var(--fd);font-size:22px">x</div><div>'+crest(T.n,46)+"<br><b>"+T.n+'</b><br><small style="color:var(--mute)">'+STY[T.y][0]+" · Força "+ovr(op)+"</small></div></div>";
+  if(o.lm)return h+'<div class="row" style="border-color:var(--acc)"><div class="rt"><b>Partida em andamento</b><small>'+TPH[o.k]+" · "+o.lm.sc[0]+" x "+o.lm.sc[1]+'</small></div><button class="btn sm" data-a="xtpgo">Continuar</button></div>';
+  h+=rvHtml(T)
+   +'<div class="grid">'+TAC.map(function(x){return'<button class="it'+(C.tc===x[0]?" on":"")+'" data-a="xtptc:'+x[0]+'">'+ic(x[5],24)+x[1]+"</button>"}).join("")+"</div>"
+   +'<div class="tabs" style="margin-top:8px">'+FRM.map(function(x){return'<button class="tab'+(C.fm===x[0]?" on":"")+'" data-a="xtpfm:'+x[0]+'">'+x[1]+"</button>"}).join("")+"</div>"
+   +'<p class="note">'+ic("star",16)+"Chance estimada de "+(ko?"passar":"vencer")+": <b>"+tpOdds(T,ko?6:0)+"%</b></p>"
+   +'<button class="btn" data-a="xtpgo" style="width:100%;margin:0 0 12px'+(S.e<(ko?20:10)?";opacity:.5":"")+'">'+(ko?"Jogar "+["as oitavas","as quartas","a semifinal","a final"][o.k]+" ao vivo · 20 de energia":"Jogo rápido · 10 de energia")+"</button>";
+  if(ko&&o.k<3){
+    var b=o.br[o.k],q=(b.indexOf(0)>>1)^1,sn=[tpNm(b[2*q]),tpNm(b[2*q+1])];
+    h+='<p class="note" style="display:block">Se passar, você pega o vencedor de <b>'+sn[0]+" x "+sn[1]+"</b></p>";
+  }
+  return h;
+}
+function tpMenu(){
+  cupEnsure();var o=tpEnsure(),h="",ix=tpSort(),ps=ix.indexOf(0)+1,tabs;CUR=tpMenu;
+  tabs=["Jogo","Tabela","Chave","Artilheiros"].map(function(t,i){return'<button class="tab'+(i===TPT?" on":"")+'" data-a="xtptab:'+i+'">'+t+"</button>"}).join("");
+  h='<div class="tabs">'+tabs+"</div>";
+  if(TPT===0){
+    if(o.st==="l"){
+      h+='<p class="note" style="margin-top:0">'+ic("trophy",16)+"Temporada "+o.n+" · rodada "+(o.rd+1)+" de "+TPR+(o.rd?" · você está em "+ps+"º":"")+"</p>"+tpCard(o)
+       +'<p class="note" style="display:block">São 7 rodadas de jogo rápido. Os 16 primeiros vão para o mata-mata, e quem termina mais alto pega adversário mais fraco nas oitavas. Campeão leva 200 moedas, 12 gemas, pacote premium e a Bola do Campeão.</p>';
+    }else if(o.st==="k"){
+      h+='<p class="note" style="margin-top:0">'+ic("trophy",16)+"Temporada "+o.n+" · "+TPH[o.k]+" · empate vai para os pênaltis</p>"+tpCard(o)+tpBr(o.br,o.rs,o.k);
+    }else{
+      var x=o.h[0]||{};
+      h+='<div class="row" style="border-color:var(--gold)">'+cr(x.ch||"",38)+'<div class="rt"><b>Campeão: '+x.ch+"</b><small>Final "+x.fs+" contra "+x.vi+"</small></div></div>"
+       +'<p class="note" style="display:block">Boleco FC: '+x.l+" · "+o.co+" moedas"+(o.gm?" e "+o.gm+" gemas":"")+" na temporada.</p>"
+       +'<button class="btn" data-a="xtpnew" style="width:100%;margin-bottom:12px">Começar a temporada '+(o.n+1)+"</button>"+tpBr(o.br,o.rs,4);
+    }
+  }else if(TPT===1){
+    h+='<table class="tb"><tr><th></th><th>Time</th><th>P</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Últ.</th></tr>'+ix.map(function(i,p){var r=o.tb[i];return'<tr class="'+(i===0?"me ":"")+(p<TPK?"q":"")+'"><td>'+(p+1)+'</td><td><span style="display:inline-flex;align-items:center;gap:4px">'+cr(tpNm(i),16)+tpNm(i)+"</span></td><td><b>"+r[5]+"</b></td><td>"+(r[0]+r[1]+r[2])+"</td><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+(r[3]-r[4])+'</td><td style="white-space:nowrap" class="tpf">'+fch(r[6].split(""))+"</td></tr>"}).join("")
+     +'</table><p class="note" style="display:block">Barra verde: vão para o mata-mata. Prêmio da tabela: 1º 60 moedas e 2 gemas, 2º ao 4º 40 e 1 gema, 5º ao 8º 25, 9º ao 16º 15.</p>';
+  }else if(TPT===2){
+    if(o.st==="l")h+='<p class="note" style="margin-top:0;display:block">'+(o.rd?"Se a tabela acabasse agora, a chave seria esta"+(ps>TPK?", e o Boleco FC ficaria de fora":"")+":":"A chave é montada pela tabela: 1º contra 16º, 2º contra 15º e assim por diante. Jogue a primeira rodada para ver a prévia.")+"</p>"+(o.rd?tpBr([TPSD.map(function(x){return ix[x-1]})],[],0):"");
+    else h+=tpBr(o.br,o.rs,o.st==="e"?4:o.k)+'<p class="note">Número pequeno: gols nos pênaltis.</p>';
+  }else{
+    var A=tpArt().slice(0,10);
+    h+=A.length?A.map(function(x,i){return'<div class="row" style="padding:7px 12px'+(x.i===0?";border-color:var(--acc)":"")+'"><b style="width:24px">'+(i+1)+"º</b>"+cr(tpNm(x.i),22)+'<div class="rt"><b>'+x.n+"</b><small>"+tpNm(x.i)+'</small></div><span class="chip">'+x.g+" "+ic("ball",14)+"</span></div>"}).join(""):'<p class="note">Os gols da temporada aparecem aqui.</p>';
+    h+='<p class="note">Artilheiro do Boleco FC no fim da temporada: 60 moedas e 2 gemas.</p>';
+  }
+  sheet("Superliga",h+'<button class="btn alt" data-a="xtptr" style="width:100%;margin-top:10px">Sala de Troféus e histórico</button>');
+}
+/* ---------- Sala de Troféus ---------- */
+function trSvg(c,on,z){
+  return'<svg viewBox="0 0 64 72" width="'+z+'" height="'+Math.round(z*1.12)+'" aria-hidden="true" style="display:block;margin:0 auto;'+(on?"":"opacity:.28;filter:grayscale(1)")+'"><path d="M16 12H6c0 12 5 18 12 20M48 12h10c0 12-5 18-12 20" fill="none" stroke="'+c+'" stroke-width="4"/><path d="M16 8h32v18c0 10-7 18-16 18S16 36 16 26z" fill="'+c+'" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="M21 12v14c0 6 3 10 6 12" fill="none" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/><rect x="28" y="44" width="8" height="12" fill="'+c+'"/><rect x="18" y="56" width="28" height="8" rx="3" fill="#6b4423"/><path d="M32 14l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#fff" opacity=".85"/></svg>';
+}
+function trList(){
+  var o=tpS(),C=koEnsure(),k=C.kt||{},t=C.t||[0,0,0,0],lf=(S.fz&&S.fz.lf&&S.fz.lf.t)||0,ol=0;try{ol=olyS().win||0}catch(e){}
+  return[["Superliga",o.t,"#f5b72b"],["Campeonato",S.cp.t||0,"#22c55e"],["Mundial",k.mu||0,"#38bdf8"],["Liga Elite",t[3],"#8b5cf6"],["Liga Ouro",t[2],"#eab308"],["Liga Prata",t[1],"#9ca3af"],["Liga Bronze",t[0],"#b8742f"],["Copa Nacional",k.cp||0,"#16a34a"],["Internacional",k.in||0,"#2563eb"],["Copa das Nações",k.na||0,"#ef4444"],["Liga dos Amigos",lf,"#ec4899"],["Olimpíadas",ol,"#0ea5e9"]];
+}
+function trMenu(){
+  cupEnsure();CUR=trMenu;
+  var o=tpS(),L=trList(),n=L.reduce(function(s,x){return s+x[1]},0),mb=o.h.reduce(function(m,x){return Math.max(m,x.bg||0)},0);
+  var h='<p class="note" style="margin-top:0">'+ic("trophy",16)+(n===1?"1 troféu":n+" troféus")+" no total</p><div class=\"grid tpt\">"+L.map(function(x){return'<div class="it" style="cursor:default">'+trSvg(x[2],x[1]>0,46)+"<b>"+x[0]+"</b><small>"+(x[1]?x[1]+(x[1]>1?" títulos":" título"):"Falta ganhar")+"</small></div>"}).join("")+"</div>"
+   +'<p class="note" style="margin:14px 0 6px">'+ic("star",16)+'Recordes na Superliga</p><div class="grid" style="grid-template-columns:repeat(3,1fr)">'+[["Temporadas",o.h.length?o.h[0].n:0],["Vitórias",o.v+" em "+o.j],["Melhor na tabela",o.bp?o.bp+"º":"—"],["Finais",o.fn],["Artilharias",o.ar],["Gols do Boleco numa temporada",mb]].map(function(x){return'<div class="it" style="cursor:default"><b style="font-size:18px;font-family:var(--fd);font-weight:400">'+x[1]+"</b><small>"+x[0]+"</small></div>"}).join("")+"</div>"
+   +(o.bgs?'<p class="note">Maior goleada: '+o.bgs+".</p>":"")
+   +'<p class="note" style="margin:14px 0 6px">Histórico das temporadas'+(o.h.length?" · toque para ver a campanha":"")+"</p>"
+   +(o.h.length?o.h.map(function(x,i){return'<button class="row" data-a="xtph:'+i+'" style="width:100%;text-align:left;font:inherit;color:var(--ink);cursor:pointer;padding:10px 12px">'+cr(x.ch,32)+'<div class="rt"><b>Temporada '+x.n+" · "+x.ch+"</b><small>Boleco FC: "+x.l+(x.ar?" · artilheiro "+x.ar[0]+" ("+x.ar[2]+")":"")+"</small></div>"+(x.ch==="Boleco FC"?ic("trophy",22):"")+"</button>"}).join(""):'<p class="note">Termine uma temporada da Superliga e ela fica guardada aqui, com o artilheiro.</p>')
+   +'<button class="btn alt" data-a="xtp" style="width:100%;margin-top:8px">Ir para a Superliga</button>';
+  sheet("Sala de Troféus",h);
+}
+function trOne(i){
+  var x=tpS().h[i];if(!x)return;CUR=function(){trOne(i)};
+  sheet("Temporada "+x.n,'<div class="row" style="justify-content:center;gap:16px;text-align:center"><div>'+cr(x.ch,40)+"<br><b>"+x.ch+"</b><br><small>Campeão</small></div><div>"+cr(x.vi,40)+"<br><b>"+x.vi+"</b><br><small>Vice</small></div></div>"
+   +'<p class="note" style="justify-content:center">Final: '+x.fs+" · "+x.d.split("-").reverse().join("/")+"</p>"
+   +(x.ar?'<div class="row">'+cr(x.ar[1],28)+'<div class="rt"><b>Artilheiro: '+x.ar[0]+"</b><small>"+x.ar[1]+" · "+x.ar[2]+(x.ar[2]===1?" gol":" gols")+"</small></div></div>":"")
+   +'<p class="note" style="display:block">Boleco FC: '+x.l+" · "+x.ps+"º na tabela · "+x.r[0]+"V "+x.r[1]+"E "+x.r[2]+"D · gols "+x.r[3]+" x "+x.r[4]+" · Boleco marcou "+x.bg+"</p>"
+   +(x.aw.length?'<p class="note" style="display:block">Prêmios: '+x.aw.join(" · ")+"</p>":"")
+   +x.m.map(function(g){return'<div class="ev"><span>'+g+"</span></div>"}).join("")
+   +'<button class="btn" data-a="xtptr" style="width:100%;margin-top:10px">Voltar</button>');
+}
+/* ---------- ligação com o resto do jogo ---------- */
+var _ldGoV53=ldGo;
+ldGo=function(skip){if(LD&&LD.k==="tp"){var r=skip||LD.res===null?-1:LD.res;LD=null;tpRound(r>0?[0,7,12][r]:0,r);return}_ldGoV53(skip)};
+var _xActV53=xAct;
+xAct=function(c,v){
+  if(c.indexOf("xtp")!==0)return _xActV53(c,v);
+  var o=tpS();
+  if(c==="xtp")tpMenu();
+  else if(c==="xtptab"){TPT=+v||0;tpMenu()}
+  else if(c==="xtptc"||c==="xtpfm"){cupEnsure();if(c==="xtptc"?pk(TAC,v):pk(FRM,v)){S.cp[c==="xtptc"?"tc":"fm"]=v;save();tpMenu()}}
+  else if(c==="xtpgo"){
+    if(o.st==="k"){tpLive();return}
+    if(o.st!=="l"||!tpCost(10))return;
+    if(p2().ldoff)tpRound(0,-1);else ldOpen("tp");
+  }
+  else if(c==="xtpnew"){if(o.st==="e"){tpNew();TPT=0;save();tpMenu()}}
+  else if(c==="xtptr")trMenu();
+  else if(c==="xtph")trOne(+v||0);
+};
+var _hubV53=hubMenu;
+hubMenu=function(){
+  _hubV53();CUR=hubMenu;
+  try{
+    var o=tpEnsure(),op=o.st==="e"?null:tpNm(tpOpI()),n=$("#sheet p.note"),L=$("#sheet").querySelectorAll("p.note"),i,g;
+    n.insertAdjacentHTML("afterend",'<div class="row" style="border-color:var(--gold);background:linear-gradient(90deg,rgba(245,183,43,.16),transparent)">'+ic("crown",28)+'<div class="rt"><b>Superliga <span class="qbd" style="position:static">NOVO</span></b><small>'+(o.lm?"Partida em andamento":o.st==="l"?"Temporada "+o.n+" · rodada "+(o.rd+1)+"/7 vs "+op:o.st==="k"?TPH[o.k]+" vs "+op:"Temporada "+o.n+" encerrada · comece outra")+'</small></div><button class="btn sm" data-a="xtp">Abrir</button></div>');
+    for(i=0;i<L.length;i++)if(/Sala de troféus/.test(L[i].textContent)){
+      L[i].insertAdjacentHTML("afterend",'<button class="btn alt" data-a="xtptr" style="width:100%;margin-bottom:8px">Abrir a Sala de Troféus</button>');
+      L[i].innerHTML=L[i].innerHTML.replace(/(\d+) no total/,function(_,x){return(+x+o.t)+" no total"});
+      g=L[i].nextElementSibling.nextElementSibling;if(g&&g.classList.contains("grid"))g.insertAdjacentHTML("afterbegin",'<div class="it" style="cursor:default'+(o.t?"":";opacity:.55")+'"><b style="font-size:21px;font-family:var(--fd);font-weight:400">'+o.t+"</b><small>Superliga</small></div>");
+      break;
+    }
+  }catch(e){}
+};
+var _winsV53=winsTot;winsTot=function(){return _winsV53()+tpS().v};
+var _titV53=titlesTot;titlesTot=function(){return _titV53()+tpS().t};
+var _rkPtsV53=rkPts;rkPts=function(){var o=tpS();return _rkPtsV53()+o.t*60+o.ar*10+o.v*2};
+var _musLV53=musList;
+musList=function(){var L=_musLV53(),o=tpS();L.push({id:"sl1",c:0,n:"Troféu: Superliga",ok:o.t>=1,d:"Seja campeão da Superliga na Central de Campeonatos.",i:"crown"});return L};
+ACH.push(["sl1","Campeão da Superliga",1,function(){return tpS().t},200,6],["sl3","Tricampeão da Superliga",3,function(){return tpS().t},300,10],["sla","Artilheiro da Superliga",1,function(){return tpS().ar},100,3]);
+var _migV53=migrate;migrate=function(){_migV53();tpS()};
+(function(){var st=document.createElement("style");st.textContent=".tpo{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;font-size:12px;padding:6px 0;border-top:1px solid var(--line)}.tpo span:first-child{text-align:right}.tpt .it b{display:block;margin-top:4px}.tpf .vx{width:15px;height:15px;font-size:9px;border-radius:4px;margin-right:1px}";document.head.appendChild(st)})();
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-a]");if(!el)return;
   var a=el.getAttribute("data-a").split(":"),c=a[0];
