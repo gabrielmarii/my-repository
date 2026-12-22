@@ -6901,6 +6901,218 @@ $("#gsn").addEventListener("click",function(){S.snd=S.snd?0:1;snUi();save()});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&G&&G.on)pauseG()});
 window.addEventListener("resize",function(){if($("#game").style.display==="block"&&(!G||!G.on))size()});
 
+/* ===== v52: versão para notebook (tela larga, teclado e mouse) ===== */
+/* No celular nada muda: o visual novo só entra em telas com 900px ou mais de largura. O campo dos minigames
+   continua com 480px de largura para a dificuldade e os recordes serem os mesmos do celular. */
+(function(){var st=document.createElement("style");st.textContent=
+ "#kbl,#kbr{display:none}"
+ +"@media (min-width:900px) and (min-height:480px){"
+ +"#app{max-width:1240px;display:grid;grid-template-columns:400px minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr);column-gap:6px;padding:10px 0;box-sizing:border-box}"
+ +"#app>header,#app>#dtm,#app>.lvrow,#app>#stats,#app>nav{grid-column:1}#app>header{grid-row:1}#app>#dtm{grid-row:2}#app>.lvrow{grid-row:3}#app>#stats{grid-row:4}"
+ +"#app>nav{grid-row:5;grid-template-columns:1fr 1fr;grid-template-rows:1.25fr 1fr 1fr;gap:8px;padding:10px;margin:6px 12px 0;max-height:400px}"
+ +"#app>nav button{font-size:15px;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--bar);color:var(--ink);transition:transform .12s,filter .12s}#app>nav button.main{grid-column:1/-1;grid-row:1;order:-1;font-size:20px;background:var(--acc);color:var(--on);border:0}#app>nav button:hover{transform:translateY(-2px);filter:brightness(1.05)}"
+ +"#app>#stage{grid-column:2;grid-row:1/-1;margin:0 12px 0 0}"
+ +"#petwrap{width:min(42%,340px,44vh)}#bubble{font-size:17px;max-width:46%}#stage:before{width:min(84%,90vh)}"
+ +".card2{font-size:13px;padding:12px 14px;max-width:110px}.chip2{font-size:14px;padding:12px 18px}"
+ +"#sheet{left:0;right:auto;top:0;bottom:0;width:460px;box-sizing:border-box;max-height:none;border-radius:0 28px 28px 0;padding:18px 20px 26px;transform:none;opacity:0;visibility:hidden;transition:opacity .16s,visibility .16s;box-shadow:0 0 40px rgba(0,0,0,.28)}#sheet.on{opacity:1;visibility:visible}#sheet:before{display:none}"
+ +"#back{position:fixed;background:rgba(0,0,0,.28)}"
+ +"#tut .tc{left:50%;right:auto;width:420px;margin-left:-210px}"
+ +"#game{position:fixed}#game:before{content:\"\";position:absolute;inset:0;background:rgba(0,0,0,.42)}"
+ +"#game canvas{position:relative;width:480px;margin:0 auto;box-shadow:0 0 50px rgba(0,0,0,.5);cursor:crosshair}"
+ +"#game .gb{left:calc(50% - 230px)}#game .gb.gr{left:auto;right:calc(50% - 230px)}"
+ +"#gpanel{width:400px;box-sizing:border-box;max-height:94%;overflow:auto}"
+ +"#kbl,#kbr{display:block;position:absolute;top:50%;transform:translateY(-50%);width:min(260px,calc(50% - 264px));box-sizing:border-box;padding:18px;border-radius:22px;background:rgba(0,0,0,.42);color:#fff;font-size:14px;line-height:1.45}#kbl{right:calc(50% + 254px)}#kbr{left:calc(50% + 254px)}"
+ +"#kbl h3,#kbr h3{margin:0 0 10px;font-family:var(--fd);font-weight:400;font-size:20px}#kbl p{margin:0 0 9px}#kbr p{margin:0 0 10px}"
+ +"button:hover,.it:hover{filter:brightness(1.04)}button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}"
+ +"#sheet,#gpanel{scrollbar-width:thin}}"
+ +"@media (min-width:900px) and (min-height:480px) and (max-height:600px){#app>nav button{flex-direction:row}}"
+ +".kbk{display:inline-block;min-width:16px;padding:2px 7px;margin:0 3px 3px 0;border-radius:7px;background:#fff;color:#14261a;font-weight:800;font-size:12.5px;line-height:1.4;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.45)}";
+ document.head.appendChild(st);
+ var gm=$("#game"),a=document.createElement("div"),b=document.createElement("div");a.id="kbl";b.id="kbr";gm.insertBefore(a,$("#gpanel"));gm.insertBefore(b,$("#gpanel"));
+})();
+/* controles de cada jogo: [teclas, o que faz] */
+var KBS="Espaço",KBT={
+ emb:[["Espaço","chuta a bola quando ela desce"],["← →","chuta para o lado"]],
+ pen:[["← ↑ ↓ →","mira"],["Espaço","chuta"]],
+ gol:[["← →","move o goleiro"]],run:[["← →","troca de faixa"]],
+ alvo:[["← ↑ ↓ →","move a mira"],["Espaço","chuta"]],mem:[["← ↑ ↓ →","escolhe a carta"],["Espaço","vira"]],
+ cab:[["← →","move"],["Espaço","pula"]],fal:[["← ↑ ↓ →","mira"],["Espaço","trava a mira e depois a curva"]],
+ pas:[["← ↓ →","passa para a esquerda, meio ou direita"]],rit:[["← ↓ →","bola da esquerda, meio ou direita"]],
+ esc:[["Espaço","trava a força e depois a direção"]],vol:[["← →","mira"],["Espaço","chuta"]],
+ trv:[["← ↑ ↓ →","direção e força"],["Espaço","chuta"]],bob:[["← ↑ ↓ →","conduz a bola"]],
+ par:[["← →","move a barreira"]],tab:[["← ↑ ↓ →","desliza"],["Espaço","toque na bola dourada"]],
+ gfe:[["← →","gira a mira"],["↑ ↓","força"],["Espaço","chuta"]],ent:[["Espaço","solta o presente"]],
+ oly_c100:[["← →","alterne para correr"]],oly_salto:[["← →","alterne para correr"],["Espaço","pula e trava o ângulo"]],
+ oly_dardo:[["Espaço","segure para carregar e solte"],["↑ ↓","muda o ângulo"]],oly_nado:[["Espaço","dá a braçada"]],
+ oly_arco:[["Espaço","segure para firmar e solte"],["← ↑ ↓ →","ajusta a mira"]]};
+function kbCaps(s){return(s===KBS?[s]:s.split(" ")).map(function(x){return'<span class="kbk">'+x+"</span>"}).join("")}
+function kbSide(){
+  var t=KBT[GT],o=typeof GT==="string"&&GT.indexOf("oly_")===0?OLP.filter(function(p){return"oly_"+p.k===GT})[0]:null,M=o||GM[GT];if(!t||!M)return;
+  $("#kbl").innerHTML="<h3>Teclado</h3>"+t.map(function(r){return"<p>"+kbCaps(r[0])+"<br>"+r[1]+"</p>"}).join("")+"<p>"+kbCaps("Enter")+"<br>começa ou continua</p><p>"+kbCaps("Esc")+"<br>pausa</p><p>O mouse também funciona.</p>";
+  $("#kbr").innerHTML="<h3>"+M.n+"</h3><p>"+M.d+"</p>"+(o?"":"<p>Recorde: <b>"+(S.rec[GT]||0)+" "+M.u+"</b></p>");
+}
+var KB={k:{},cur:null,on:false,pt:0},_pnV52=panel;
+panel=function(a,b,c){_pnV52(a,b,c);KB.pt=performance.now();KB.k={};try{kbSide()}catch(e){}};
+function kbDir(){var k=KB.k;return[(k.ArrowRight?1:0)-(k.ArrowLeft?1:0),(k.ArrowDown?1:0)-(k.ArrowUp?1:0)]}
+/* mira pelo teclado: guarda a posição e o limite de cada jogo */
+function kbCur(g,w,h){
+  if(KB.cur)return KB.cur;
+  if(GT==="alvo")KB.cur={x:w/2,y:h*.4,a:[w*.08,h*.16,w*.92,h*.66],v:8};
+  else if(GT==="pen")KB.cur={x:w/2,y:h*.34,a:[w*.08,h*.18,w*.92,h*.5],v:5};
+  else if(GT==="fal")KB.cur={x:w/2,y:h*.26,a:[w*.16,h*.18,w*.84,h*.33],v:4};
+  else if(GT==="vol")KB.cur={x:w/2,y:h*.215,a:[w*.12,h*.215,w*.88,h*.215],v:6};
+  else if(GT==="mem")KB.cur={i:5};
+  return KB.cur;
+}
+/* a cada quadro: teclas que ficam apertadas */
+function kbStep(g,d){
+  var w=cv.width,h=cv.height,v=kbDir(),x=v[0],y=v[1],c=KB.cur;
+  if(GT==="bob"){if(KB.on){g.ux=g.x+x*70;g.uy=g.y+y*70}return}
+  if(GT==="par"&&KB.on&&!x)g.ux=g.px;
+  if(!x&&!y)return;
+  if(c&&c.a){c.x=Math.max(c.a[0],Math.min(c.a[2],c.x+x*c.v*d));c.y=Math.max(c.a[1],Math.min(c.a[3],c.y+y*c.v*d));if(GT==="pen"&&g.mv)g.mv(c.x,c.y);return}
+  if(GT==="gol"&&x)g.mv(g.kt+x*w*.024*d);
+  else if(GT==="cab"&&x)g.mv(g.mx+x*w*.02*d);
+  else if(GT==="par"&&x)g.ux=Math.max(0,Math.min(w,g.px+x*60));
+  else if(GT==="trv"&&g.d0&&g.kb){g.cu[0]=Math.max(g.d0[0]-170,Math.min(g.d0[0]+170,g.cu[0]+x*1.3*d));g.cu[1]=Math.max(g.d0[1]-h*.5,Math.min(g.d0[1]-31,g.cu[1]+y*1.3*d))}
+  else if(GT==="gfe"&&g.d0&&g.kb){g.ka+=x*.022*d;g.kl=Math.max(14,Math.min(140,g.kl-y*1.6*d));kbGolf(g)}
+  else if(GT==="oly_dardo"&&g.ph==="aim"&&y){g.ang=Math.max(.17,Math.min(1.25,g.ang-y*.014*d))}
+  else if(GT==="oly_arco"&&g.ph==="aim"){var R=Math.min(w*.4,h*.22)*1.2;g.ax=Math.max(-R,Math.min(R,g.ax+x*1.5*d));g.ay=Math.max(-R,Math.min(R,g.ay+y*1.5*d))}
+}
+function kbGolf(g){g.d0=[g.bx,g.by];g.cu=[g.bx-Math.cos(g.ka)*g.kl,g.by-Math.sin(g.ka)*g.kl]}
+function kbDraw(g){
+  var c=KB.cur;if(!c||!KB.on||!g.on)return;
+  if(c.a){if(GT==="pen"||GT==="fal"&&g.ph!==0||GT==="vol"&&g.ph!==0)return;
+    cx.strokeStyle="#fde047";cx.lineWidth=3;cx.beginPath();cx.arc(c.x,c.y,15,0,7);cx.moveTo(c.x-23,c.y);cx.lineTo(c.x+23,c.y);cx.moveTo(c.x,c.y-23);cx.lineTo(c.x,c.y+23);cx.stroke()}
+  else if(GT==="mem"){var q=g.C[c.i],s=g.C[1].x-g.C[0].x-10;cx.strokeStyle="#fde047";cx.lineWidth=5;cx.strokeRect(q.x-3,q.y-3,s+6,s+6)}
+}
+var _mkV52=mk;
+mk=function(ty){
+  var g=_mkV52(ty),u=g.up,r=g.dr;KB.cur=null;KB.on=false;KB.k={};
+  g.up=function(d){kbStep(g,d);return u(d)};g.dr=function(){r();kbDraw(g)};
+  return g;
+};
+/* uma tecla apertada dentro do jogo */
+function kbPress(k){
+  var g=G,w=cv.width,h=cv.height,sp=k===" ",x=k==="ArrowLeft"?-1:k==="ArrowRight"?1:0,y=k==="ArrowUp"?-1:k==="ArrowDown"?1:0,L=[w*.2,w*.5,w*.8],c;
+  KB.on=true;c=kbCur(g,w,h);
+  switch(GT){
+    case"emb":if((sp||x)&&g.vy>0&&g.y>h*.4)g.dn(g.x-x*22+(sp?rn(-16,16):rn(-6,6)),g.y);break;
+    case"run":if(x)g.dn(x<0?0:w);break;
+    case"pen":case"alvo":case"fal":if(sp)g.dn(c.x,c.y);break;
+    case"vol":if(sp)g.dn(c.x,c.y);break;
+    case"mem":if(sp){var q=g.C[c.i],m=g.C[1].x-g.C[0].x-10;g.dn(q.x+m/2,q.y+m/2)}else{var a=c.i%4+x,b=Math.floor(c.i/4)+y;c.i=(b+4)%4*4+(a+4)%4}break;
+    case"cab":if(sp)g.dn(g.mx);break;
+    case"pas":case"rit":if(x)g.dn(L[1+x]);else if(y>0||y<0)g.dn(L[1]);break;
+    case"esc":case"ent":case"oly_nado":if(sp)g.dn(w/2,h*.8);break;
+    case"tab":g.dn(w/2,h/2);g.ul(w/2+x*80,h/2+y*80);break;
+    case"trv":if(g.ph!==0)break;if(!g.d0){g.kb=1;g.d0=[w/2,h*.75];g.cu=[w/2,h*.75-90]}else if(sp&&g.kb){g.kb=0;g.ul(g.cu[0],g.cu[1])}break;
+    case"gfe":if(g.mv0||g.dn2)break;if(!g.d0){g.kb=1;g.ka=Math.atan2(g.hy-g.by,g.hx-g.bx);g.ka=Math.round(g.ka/.4)*.4;g.kl=70;kbGolf(g)}else if(sp&&g.kb){g.kb=0;g.ul(g.cu[0],g.cu[1])}break;
+    case"oly_c100":if(x)g.dn(x<0?0:w,h*.8);break;
+    case"oly_salto":if(sp)g.dn(w/2,h*.8);else if(x&&g.ph==="run")g.dn(x<0?0:w,h*.8);break;
+    case"oly_dardo":if(sp)g.dn(w/2,h*.8);break;
+    case"oly_arco":if(sp&&!g.hold){g.dn(w/2,h*.8);g.p0=null}break;
+  }
+}
+function kbClick(s){var b=typeof s==="string"?$(s):s;if(!b||!b.getClientRects().length)return false;b.click();return true}
+function kbKey(e){
+  if(/^[a-z]$/i.test(e.key)){var m={a:"ArrowLeft",d:"ArrowRight",w:"ArrowUp",s:"ArrowDown"}[e.key.toLowerCase()];return m||e.key.toLowerCase()}
+  return e.key==="Spacebar"?" ":e.key;
+}
+document.addEventListener("keydown",function(e){
+  if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
+  var t=e.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){if(e.key==="Escape")t.blur();return}
+  var k=kbKey(e),ga=/^Arrow/.test(k)||k===" ",bt=t&&t.tagName==="BUTTON"&&t.matches(":focus-visible");
+  /* 1) minigame aberto */
+  if($("#game").style.display==="block"){
+    if(G&&G.on&&!G.pz){
+      if(ga){e.preventDefault();if(t&&t.blur&&t!==document.body)t.blur();if(e.repeat)return;KB.k[k]=1;if(G.cd<=0)kbPress(k)}
+      else if((k==="Escape"||k==="p")&&!e.repeat){e.preventDefault();pauseG()}
+      return;
+    }
+    if(ga&&k!==" ")e.preventDefault();
+    if(k==="Escape"&&!e.repeat){e.preventDefault();kbClick("#gpanel #resume")||kbClick("#gpanel #leave")}
+    else if((k==="Enter"||k===" ")&&!bt){
+      e.preventDefault();
+      /* espera um pouco para o último toque do jogo não começar outra partida sem querer */
+      if(!e.repeat&&performance.now()-KB.pt>700)["#go","#resume","#olygo","#olynext","#olyfin"].some(function(s){return kbClick("#gpanel "+s)});
+    }
+    return;
+  }
+  if(e.repeat){if(k===" ")e.preventDefault();return}
+  /* 2) treinos do Centro de Treinamento */
+  if($("#ctd").classList.contains("on")){
+    if(CD&&CD.h){
+      var bs=$("#ctd").querySelectorAll("[data-d]"),n=bs.length,d=null,rk=e.key.toLowerCase();
+      if(n===1&&(k===" "||k==="ArrowUp"))d=bs[0].dataset.d;
+      else if(n===2)d=rk==="e"||k==="ArrowLeft"?"0":rk==="d"||k==="ArrowRight"?"1":null;
+      else if(n===3)d={ArrowLeft:"0",ArrowUp:"1",ArrowDown:"1",ArrowRight:"2"}[k]||null;
+      else if(n===4)d={ArrowUp:"0",ArrowDown:"1",ArrowLeft:"2",ArrowRight:"3"}[k]||null;
+      if(d!==null){e.preventDefault();CD.h(d);return}
+    }
+    if(k==="Escape")kbClick('#ctd [data-a="xctx"]');
+    return;
+  }
+  if($("#tut").classList.contains("on")){if(k==="Enter"&&!bt)kbClick('#tut [data-a="tnext"]');return}
+  /* 3) janela aberta */
+  if($("#sheet").classList.contains("on")){
+    if(k==="Escape"){close();return}
+    if(QZ&&/^[1-4]$/.test(k)){kbClick('#sheet [data-a="qz:'+(k-1)+'"]');return}
+    if((k==="Enter"||k===" ")&&!bt){if(kbClick('#sheet .btn[data-a="xqldhit"]')||kbClick('#sheet [data-a="qzn"]'))e.preventDefault()}
+    return;
+  }
+  /* 4) tela inicial */
+  if(bt)return;
+  if(S.sleep){if(k==="Enter"||k===" "||e.key.toLowerCase()==="d"){e.preventDefault();wake()}return}
+  var q={j:'[data-a="play"]',c:'[data-a="menu:food"]',b:'[data-a="wash"]',d:'[data-a="sleep"]',l:'[data-a="menu:shop"]'}[e.key.toLowerCase()];
+  if(q)kbClick("nav "+q);
+});
+document.addEventListener("keyup",function(e){
+  var k=kbKey(e);if(!KB.k[k])return;delete KB.k[k];
+  if(k===" "&&G&&G.on&&!G.pz&&(GT==="oly_dardo"||GT==="oly_arco")&&G.hold&&G.ul)G.ul(0,0);
+});
+window.addEventListener("blur",function(){KB.k={}});
+/* mouse: arrastar para fora do campo não prende mais o chute, e usar o mouse desliga a mira do teclado */
+cv.addEventListener("pointerdown",function(e){
+  KB.on=false;if(G&&G.kb){G.kb=0;}
+  if(e.pointerType==="mouse"&&String(GT).indexOf("oly_")!==0)try{cv.setPointerCapture(e.pointerId)}catch(x){}
+},true);
+cv.addEventListener("pointermove",function(e){if(KB.on&&(e.movementX||e.movementY)&&!KB.k.ArrowLeft&&!KB.k.ArrowRight&&!KB.k.ArrowUp&&!KB.k.ArrowDown&&!(G&&G.kb))KB.on=false;if(G&&(G.kb||KB.on))e.stopImmediatePropagation()},true);
+/* mudou o tamanho da janela no meio do jogo: pausa e mantém o ponteiro certo */
+pt=function(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/(r.width||1),(e.clientY-r.top)*cv.height/(r.height||1)]};
+var KBW=innerWidth;window.addEventListener("resize",function(){if(Math.abs(innerWidth-KBW)>40){KBW=innerWidth;pauseG()}});
+document.querySelectorAll("nav button").forEach(function(b){var q={play:"J","menu:food":"C",wash:"B",sleep:"D","menu:shop":"L"}[b.dataset.a];if(q)b.title="Tecla "+q});
+
+/* ===== Instalar no PC e no celular (só no site; no claude.ai e no APK esta parte não aparece) ===== */
+var PWA={ok:/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)&&location.hostname!=="appassets.androidplatform.net"&&window.top===window.self,ev:null,
+ inst:function(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}};
+function pwaBtn(){
+  var b=$("#pwab"),on=PWA.ok&&PWA.ev&&!PWA.inst();
+  if(on&&!b){b=document.createElement("button");b.id="pwab";b.setAttribute("data-a","xpwa");b.innerHTML=ic("home",18)+"Instalar";$("#stage").appendChild(b)}
+  else if(!on&&b)b.remove();
+}
+function pwaGo(){
+  var e=PWA.ev;
+  if(e){PWA.ev=null;e.prompt();e.userChoice.then(function(r){if(r&&r.outcome==="accepted")say("Boleco FC instalado!",3000)},function(){}).then(pwaBtn);pwaBtn();return}
+  sheet("Instalar o Boleco FC",'<p class="note" style="display:block"><b>No PC:</b> abra este site no Chrome ou no Edge. No fim da barra de endereço, clique no ícone de instalar (um monitor com uma seta) e confirme em Instalar.</p><p class="note" style="display:block"><b>No Android:</b> abra o menu do Chrome (três pontinhos) e toque em Instalar app ou Adicionar à tela inicial.</p><p class="note" style="display:block"><b>No iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p>');
+}
+if(PWA.ok){
+  (function(){
+    function ln(r,h){var l=document.createElement("link");l.rel=r;l.href=h;document.head.appendChild(l)}
+    ln("manifest","manifest.webmanifest");ln("icon","icon-192.png");ln("apple-touch-icon","icon-192.png");
+    var m=document.createElement("meta");m.name="theme-color";m.content="#0e9f4b";document.head.appendChild(m);
+    var s=document.createElement("style");s.textContent="#pwab{position:absolute;z-index:6;top:10px;right:58px;height:38px;display:flex;align-items:center;gap:6px;padding:0 13px;border:0;border-radius:99px;background:var(--gold);color:#3b2a00;font:800 13px Nunito,sans-serif;cursor:pointer;box-shadow:var(--sh)}";document.head.appendChild(s);
+    if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  })();
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();PWA.ev=e;pwaBtn()});
+  window.addEventListener("appinstalled",function(){PWA.ev=null;pwaBtn()});
+  var _xActPWA=xAct;xAct=function(c,v){if(c==="xpwa"){pwaGo();return}return _xActPWA(c,v)};
+  var _saveMenuPWA=saveMenu;saveMenu=function(){
+    _saveMenuPWA();CUR=saveMenu;if(PWA.inst())return;
+    var t=$("#sheet h2");if(t)t.insertAdjacentHTML("afterend",'<div class="row deal"><div class="rt"><b>Instalar o jogo</b><small>Abre em janela própria e funciona sem internet.</small></div><button class="btn sm" data-a="xpwa">Instalar</button></div>');
+  };
+}
+
 load();cardCalc();buildStats();drawPet(true);drawBall();applyTheme();applyTm();ui();
 applyAcc();ctDay();museCheck();secCheck();$("#ctd").addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("[data-d]");if(b&&CD&&CD.h){e.preventDefault();CD.h(b.dataset.d)}});buildStage();applyWx(true);mlCheck();
 setTimeout(function(){if(!S.sleep&&!busyUi()&&S.tu){fxMood("cele",2200);anim("cele",900);crowdCheer(false)}},1500);
