@@ -61,3 +61,10 @@ O APK sai em `android/build/BolecoFC.apk`.
 1. Troque o `index.html` pelo HTML novo.
 2. Em `android/AndroidManifest.xml`, aumente `versionCode` e `versionName` (ex.: 47 → 48).
 3. Envie para a `main`. O Pages atualiza o jogo e o Actions gera o APK novo.
+
+## Merge automático
+
+O workflow `boleco-merge.yml` faz o merge sozinho dos PRs do jogo, atualiza o site e gera o APK. Ele só age quando a
+branch é deste repositório e começa com `claude/`, o PR é do dono do repositório, não é rascunho, só muda a pasta
+`boleco-fc/` e o código passa na checagem. Os outros PRs continuam esperando o merge manual.
+Para desligar: **Actions** → "Boleco FC - merge automático" → **...** → **Disable workflow**.
