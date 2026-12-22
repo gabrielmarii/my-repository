@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Boleco FC</title>
+<meta name="claude:search" content="Jogo de bichinho virtual de futebol, no estilo Pou, em português e para celular. A pessoa cuida de uma bola de futebol com rosto: alimenta, dá banho, põe para dormir, treina em 19 minigames, disputa campeonatos e Olimpíadas e compra uniformes e itens. Tem evento de Natal com calendário de presentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -6141,6 +6142,194 @@ olyMenu=function(cf){
 };
 olyS();
 
+
+/* ===== v51: Entrega de Presentes (minigame) e Calendário de Fim de Ano ===== */
+IC.treno='<rect x="4" y="9" width="13" height="7" rx="1"/><path d="M10.5 9v7"/><path d="M7.5 9a2 2 0 1 1 3-2.5A2 2 0 1 1 13.5 9"/><path d="M2 20h15c3 0 5-1.5 5-4"/><path d="M6 16v4M15 16v4"/>';
+GM.ent={n:"Entrega de Presentes",i:"treno",u:"presentes",d:"O Boleco voa de trenó sobre a cidade. Toque para soltar o presente e acertar a chaminé, soltando um pouco antes dela. Chaminé dourada vale 3. Com fogo aceso, não entregue: deixe passar! Casa sem presente ou presente no telhado tira uma vida. Você tem 3 vidas.",co:function(n){return Math.ceil(n/1.5)},st:[12,25,45]};
+P2N.push("ent");QCAT[2][1].push("ent");if(S.rec&&S.rec.ent===undefined)S.rec.ent=0;
+MP.push({id:"ent",t:"Entregar 12 presentes de trenó",g:12,r:15,mx:1});
+BALLS.push({id:"bng",n:"Bola de Natal",f:"#dc2626",p:"#fde047",ev:"cal"});
+function natS(){
+  var q=p2(),y=natY();
+  if(!q.nat||typeof q.nat!=="object")q.nat={y:y,c:[],f:0,z:0,hi:""};
+  var n=q.nat;if(n.y!==y){n.y=y;n.c=[];n.z=0}
+  if(!Array.isArray(n.c))n.c=[];if(typeof n.f!=="number")n.f=0;if(typeof n.hi!=="string")n.hi="";
+  return n;
+}
+var _migV51=migrate;migrate=function(){_migV51();if(S.rec&&S.rec.ent===undefined)S.rec.ent=0;natS()};
+/* a semana em que o jogo novo chegou mantém o sorteio antigo da Copa de Habilidades, para não trocar os jogos no meio */
+var _chgV51=chGames;chGames=function(){
+  if(wId()>"2026-12-21")return _chgV51();
+  var g=GM.ent;delete GM.ent;try{return _chgV51()}finally{GM.ent=g}
+};
+
+/* ---------- Entrega de Presentes ---------- */
+GX.ent=function(g,w,h){
+  var sx=w*.34,sy=Math.max(150,h*.25),gr=h-26,i;
+  var PC=[["#ef4444","#fde047"],["#22c55e","#fff"],["#3b82f6","#fde047"],["#a855f7","#fff"]],HC=["#7c2d12","#1e3a8a","#14532d","#581c87","#7f1d1d","#334155"];
+  g.L=3;g.cb=0;g.H=[];g.P=[];g.cdn=0;g.x=0;g.k=0;g.st=[];g.sn=[];
+  for(i=0;i<34;i++)g.st.push([Math.random()*w,Math.random()*h*.55,rn(.8,2)]);
+  for(i=0;i<26;i++)g.sn.push([Math.random()*w,Math.random()*h,rn(1.2,2.8)]);
+  function vel(){return w*Math.min(.024,.0056+g.n*.00022)}
+  function add(x){
+    var hw=rn(118,150),ht=rn(h*.17,h*.3),r=Math.random(),t=g.k>=6&&r<.17?"f":g.k>=3&&r>.9?"g":"n";
+    /* nunca duas chaminés com fogo seguidas */
+    if(t==="f"&&g.H.length&&g.H[g.H.length-1].t==="f")t="n";
+    g.H.push({x:x,w:hw,ht:ht,cx:hw*rn(.32,.68),c:HC[g.k%HC.length],t:t,s:0,cw:Math.max(36,52-g.k*.4)});g.k++;
+  }
+  function topY(o){return gr-o.ht-58}
+  add(w*1.25);
+  function lose(m,x,y){g.L--;g.cb=0;g.sh=9;ftx(m,Math.max(80,Math.min(w-80,x)),y,"#f87171",20);snd(160,.3,"sawtooth");vib(60)}
+  g.dn=function(){
+    if(g.cdn>0)return;g.cdn=16;
+    g.P.push({x:sx,y:sy+20,v:h*.0035,a:0,c:PC[Math.floor(Math.random()*4)]});snd(520,.06);vib(8);
+  };
+  g.up=function(d){
+    g.t+=d;if(g.cdn>0)g.cdn-=d;
+    var v=vel()*d,j,o,p;g.x+=v;
+    for(i=g.H.length-1;i>=0;i--){
+      o=g.H[i];o.x-=v;
+      if(!o.s&&o.x+o.cx<sx-o.cw/2-8&&!g.P.some(function(q){return q.x>o.x&&q.x<o.x+o.w})){
+        o.s=3;if(o.t==="f"){g.xtra++;ftx("Boa! Deixou passar",sx,sy+70,"#4ade80",17)}else lose("Ficou sem presente!",sx,sy+70);
+      }
+      if(o.x+o.w<-60)g.H.splice(i,1);
+    }
+    var last=g.H[g.H.length-1];if(!last||last.x+last.w<w+20)add((last?last.x+last.w:w)+rn(w*.12,w*.42)+20);
+    for(i=g.P.length-1;i>=0;i--){
+      p=g.P[i];p.v+=h*.00042*d;p.y+=p.v*d;p.a+=.03*d;
+      for(j=0;j<g.H.length;j++){
+        o=g.H[j];if(p.x<o.x-6||p.x>o.x+o.w+6)continue;
+        var ox=o.x+o.cx-p.x,ty=topY(o);
+        if(Math.abs(ox)<=o.cw/2+3&&p.y>=ty){
+          g.P.splice(i,1);
+          if(o.s)ftx("Já entregue",p.x,ty-20,"#e5e7eb",15);
+          else if(o.t==="f"){o.s=2;lose("Tinha fogo!",p.x,ty-26);spark(p.x,ty,"#f97316",16)}
+          else{
+            var pf=Math.abs(ox)<=8,gd=o.t==="g";o.s=1;g.n+=gd?3:1;g.cb++;
+            if(pf)g.xtra++;if(g.cb%5===0)g.xtra+=2;
+            ftx(gd?"Dourada! +3":g.cb%5===0?"Combo x"+g.cb+"!":pf?"Na mosca!":"Entregue!",p.x,ty-26,gd||pf||g.cb%5===0?"#fde047":"#fff",gd?24:20);
+            spark(p.x,ty,gd?"#fde047":p.c[0],gd?18:10);snd(gd?990:pf?880:660,.12);vib(14);
+          }
+          break;
+        }
+        if(p.y>=ty+34){
+          g.P.splice(i,1);spark(p.x,p.y,p.c[0],8);
+          if(!o.s){o.s=2;if(o.t==="f"){g.cb=0;ftx("No telhado",p.x,p.y-20,"#fbbf24",16)}else lose("Caiu no telhado!",p.x,p.y-24)}
+          break;
+        }
+      }
+      if(g.P[i]===p&&p.y>gr-6){g.P.splice(i,1);g.cb=0;ftx("Caiu na neve",p.x,gr-30,"#e0f2fe",16);spark(p.x,gr-6,"#fff",8);snd(240,.1)}
+    }
+    return g.L<=0;
+  };
+  function gift(x,y,z,c,a){cx.save();cx.translate(x,y);cx.rotate(a);cx.fillStyle=c[0];rr(-z,-z*.8,z*2,z*1.7,3);cx.fillStyle=c[1];cx.fillRect(-z*.2,-z*.8,z*.4,z*1.7);cx.fillRect(-z,-z*.15,z*2,z*.34);cir(-z*.35,-z,z*.32,c[1]);cir(z*.35,-z,z*.32,c[1]);cx.restore()}
+  function house(o){
+    var x=o.x,y=gr-o.ht,X=x+o.cx,ty=topY(o),lit=o.s===1,CW=o.cw,m;
+    cx.fillStyle=o.t==="g"?"#d9a516":"#9a4a32";cx.fillRect(X-CW/2+4,ty+6,CW-8,64);
+    cx.fillStyle=o.t==="g"?"#fde047":"#c2694c";rr(X-CW/2,ty,CW,12,3);
+    cx.fillStyle="#fff";rr(X-CW/2-1,ty-4,CW+2,6,3);
+    if(o.t==="f"){for(m=0;m<3;m++){var fh=16+7*Math.sin(g.t/5+m*2);cx.fillStyle=["#ef4444","#f97316","#fde047"][m];cx.beginPath();cx.moveTo(X-14+m*4,ty-2);cx.quadraticCurveTo(X-10+m*3,ty-fh,X+(m-1)*3,ty-fh-14+m*7);cx.quadraticCurveTo(X+10-m*3,ty-fh,X+14-m*4,ty-2);cx.fill()}}
+    else if(o.t==="g"&&!o.s)qStar(X,ty-20+Math.sin(g.t/9)*3,9,"#fde047");
+    cx.fillStyle=o.c;cx.fillRect(x+6,y,o.w-12,o.ht);
+    cx.fillStyle="#e2e8f0";cx.beginPath();cx.moveTo(x-6,y+4);cx.lineTo(x+20,y-26);cx.lineTo(x+o.w-20,y-26);cx.lineTo(x+o.w+6,y+4);cx.closePath();cx.fill();
+    cx.fillStyle="#fff";rr(x-8,y,o.w+16,9,4);
+    var wc=lit?"#fde047":o.s?"#1f2937":"#fbbf7a";
+    if(lit){cx.shadowColor="#fde047";cx.shadowBlur=14}
+    cx.fillStyle=wc;cx.fillRect(x+22,y+26,24,24);cx.fillRect(x+o.w-46,y+26,24,24);cx.shadowBlur=0;
+    cx.strokeStyle="rgba(255,255,255,.75)";cx.lineWidth=2;[x+22,x+o.w-46].forEach(function(q){cx.strokeRect(q,y+26,24,24);cx.beginPath();cx.moveTo(q+12,y+26);cx.lineTo(q+12,y+50);cx.moveTo(q,y+38);cx.lineTo(q+24,y+38);cx.stroke()});
+    if(o.ht>100){cx.fillStyle="#3b2415";rr(x+o.w/2-12,gr-40,24,40,4);cir(x+o.w/2,gr-26,6,"#16a34a");cir(x+o.w/2,gr-26,3,o.c)}
+  }
+  g.dr=function(){
+    var G1=cx.createLinearGradient(0,0,0,h);G1.addColorStop(0,"#0b1437");G1.addColorStop(.7,"#27407d");G1.addColorStop(1,"#5b77b8");cx.fillStyle=G1;cx.fillRect(0,0,w,h);
+    cx.fillStyle="#fff";g.st.forEach(function(s,k){cx.globalAlpha=.45+.4*Math.sin(g.t/30+k);cx.fillRect(s[0],s[1],s[2],s[2])});cx.globalAlpha=1;
+    cir(w*.84,h*.19,24,"#fef3c7");cir(w*.84-9,h*.19-5,20,"#14204a");
+    cx.fillStyle="rgba(226,232,240,.22)";for(i=-1;i<4;i++){var bx=i*w*.45-(g.x*.25)%(w*.45);cx.beginPath();cx.ellipse(bx+w*.2,gr,w*.34,h*.2,0,Math.PI,0);cx.fill()}
+    g.H.forEach(house);
+    cx.fillStyle="#f1f5f9";cx.fillRect(0,gr,w,h-gr);cx.fillStyle="#cbd5e1";cx.fillRect(0,gr,w,3);
+    var y=sy+Math.sin(g.t/16)*4;
+    g.P.forEach(function(p){gift(p.x,p.y,11,p.c,p.a)});
+    petC(sx,y+12,66,-.05);
+    cx.fillStyle="#b91c1c";cx.beginPath();cx.moveTo(sx-46,y-14);cx.quadraticCurveTo(sx-40,y+18,sx-20,y+18);cx.lineTo(sx+30,y+18);cx.quadraticCurveTo(sx+46,y+14,sx+44,y-4);cx.quadraticCurveTo(sx+30,y+4,sx-20,y+2);cx.quadraticCurveTo(sx-34,y,sx-46,y-14);cx.fill();
+    cx.strokeStyle="#fde047";cx.lineWidth=4;cx.lineCap="round";cx.beginPath();cx.moveTo(sx-42,y+27);cx.lineTo(sx+40,y+27);cx.quadraticCurveTo(sx+58,y+25,sx+54,y+10);cx.moveTo(sx-20,y+18);cx.lineTo(sx-20,y+27);cx.moveTo(sx+22,y+18);cx.lineTo(sx+22,y+27);cx.stroke();
+    cx.fillStyle="#fff";g.sn.forEach(function(s){var X=((s[0]-g.x*.5)%w+w)%w,Y=(s[1]+g.t*s[2]*.7)%h;cx.globalAlpha=.8;cx.fillRect(X,Y,s[2],s[2])});cx.globalAlpha=1;
+    if(g.k<=4&&g.n<3){
+      /* ajuda do começo: anel onde a chaminé deve estar na hora de soltar */
+      var o=g.H.filter(function(q){return!q.s&&q.x+q.cx>sx-q.cw/2})[0];
+      if(o){var ty=topY(o),v0=h*.0035,ac=h*.00042,T=(-v0+Math.sqrt(v0*v0+2*ac*(ty-sy-20)))/ac,tx=sx+vel()*T,near=Math.abs(o.x+o.cx-tx)<16;
+        cx.setLineDash([5,7]);cx.strokeStyle=near?"#4ade80":"rgba(255,255,255,.55)";cx.lineWidth=near?4:2;cx.beginPath();cx.arc(tx,ty,26,0,7);cx.stroke();cx.setLineDash([]);
+        pill(near?"Solte agora!":"Toque quando a chaminé entrar no círculo",w/2,sy+64,near?"#4ade80":"#fff")}
+    }
+    hudTop(g.n+(g.n===1?" presente":" presentes"),["","♥","♥ ♥","♥ ♥ ♥"][Math.max(0,g.L)]+(g.cb>1?" · combo x"+g.cb:""),"#fca5a5");
+  };
+};
+
+/* ---------- Calendário de Fim de Ano: 22/12 a 1/1, portas abertas até 6/1 ---------- */
+/* cada porta: [moedas, gemas, extra] · extra: "b" = Bola de Natal, "p" = pacote de cartas grátis */
+var NTD=[[20,0],[0,1],[40,1],[0,0,"b"],[25,0],[0,0,"p"],[30,0],[0,2],[35,0],[50,2],[100,5]],NTF=[0,5,"p"];
+function natY(){var d=new Date();return d.getMonth()===0?d.getFullYear()-1:d.getFullYear()}
+function natOn(){var d=new Date(),m=d.getMonth(),k=d.getDate();return m===11&&k>=22||m===0&&k<=6}
+function natMax(){if(!natOn())return-1;var d=new Date();return d.getMonth()===0?10:Math.min(10,d.getDate()-22)}
+function natFree(){var n=natS(),m=natMax(),c=0,i;for(i=0;i<=m;i++)if(n.c.indexOf(i)<0)c++;return c+(m>=0&&n.c.length>=11&&!n.z?1:0)}
+function natPrize(r){
+  if(r[2]==="b")return S.obl.indexOf("bng")<0?"Bola de Natal":"5 gemas";
+  var t=[];if(r[0])t.push(r[0]+" moedas");if(r[1])t.push(r[1]+(r[1]>1?" gemas":" gema"));if(r[2]==="p")t.push("1 pacote de cartas");
+  return t.join(" e ");
+}
+function natGive(r){
+  var tx=natPrize(r);
+  if(r[2]==="b"){if(S.obl.indexOf("bng")<0)S.obl.push("bng");else S.gm+=5}
+  if(r[2]==="p")S.cd.fp=(S.cd.fp||0)+1;
+  if(r[1])S.gm+=r[1];if(r[0])gain(r[0],5);
+  return tx;
+}
+function natOpen(i){
+  var n=natS(),tx;
+  if(i===11){if(!natOn()||n.z||n.c.length<11)return;n.z=1;n.f++;tx=natGive(NTF);fireworks(5)}
+  else{if(!(i>=0&&i<=natMax())||n.c.indexOf(i)>-1)return;n.c.push(i);tx=natGive(NTD[i]);if(i>8)fireworks(5)}
+  NTM="Você ganhou "+tx+"!"+(i===3&&tx==="Bola de Natal"?" Ela já está na loja, em Bolas.":"");
+  celebrate();ui();save();evMenu();
+}
+var NTM="";
+(function(){var st=document.createElement("style");st.textContent=
+ ".ntg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 12px}.ntg .it{padding:9px 3px 8px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:inherit}.ntg .it>svg{margin:0 auto 3px}.ntg .it b{font-size:14px}.ntg .it small{font-size:10.5px;line-height:1.2;text-align:center}"
+ +".ntg .rd{background:#b91c1c;border-color:#fde047;color:#fff}.ntg .rd>svg{color:#fde047}.ntg .rd small{color:#fff}.ntg .lk{cursor:default}.ntg .lk>svg{color:var(--mute)}.ntg .dn{cursor:default}";
+ document.head.appendChild(st)})();
+function natHtml(){
+  if(!natOn())return"";
+  var n=natS(),mx=natMax(),h='<p class="note">'+ic("gift",16)+"<span><b>Calendário de Fim de Ano.</b> Uma porta nova por dia, de 22/12 a 1/1. Perdeu um dia? Dá para abrir até 6/1.</span></p>"+(NTM?'<div class="qnr">'+NTM+"</div>":"")+'<div class="ntg">';
+  NTD.concat([NTF]).forEach(function(r,i){
+    var fi=i===11,op=fi?n.z:n.c.indexOf(i)>-1,can=!op&&(fi?n.c.length>=11:i<=mx),lb=fi?"Final":i===10?"1/1":(22+i)+"/12";
+    h+=can?'<button class="it rd" data-a="xnat:'+i+'">'+ic("gift",24)+"<b>"+lb+"</b><small>Abrir</small></button>"
+      :'<div class="it '+(op?"dn":"lk")+'">'+ic(op?"check":"gift",24)+"<b>"+lb+"</b><small>"+(op?"Aberta":fi?n.c.length+" de 11":i===3?natPrize(r):"Fechada")+"</small></div>";
+  });
+  return h+"</div>";
+}
+var _evMenuV51=evMenu;
+evMenu=function(){
+  _evMenuV51();CUR=evMenu;
+  var t=$("#sheet h2");if(t)t.insertAdjacentHTML("afterend",natHtml());
+  NTM="";
+};
+var _xActV51=xAct;
+xAct=function(c,v){if(c==="xnat"){natOpen(+v);return}return _xActV51(c,v)};
+var _uiV51=ui;
+ui=function(){
+  _uiV51();
+  var b=$("#eb"),n=natFree(),e=b&&b.querySelector("em"),t=n?"Presente!":evInfo().on?"Evento!":"";
+  if(!b)return;
+  if(t&&!e){b.insertAdjacentHTML("afterbegin","<em></em>");e=b.querySelector("em")}
+  if(e){if(!t)e.remove();else if(e.textContent!==t)e.textContent=t}
+};
+ACH.push(["en5","Papai Boleco: 25 presentes numa entrega",25,function(){return S.rec&&S.rec.ent||0},80,2],["nt5","Calendário de Fim de Ano completo",1,function(){return natS().f},100,3]);
+/* saudação de Natal e de Ano Novo, uma vez por data */
+(function(){
+  var tm=setInterval(function(){
+    var d=new Date(),k=d.getMonth()+1+"-"+d.getDate(),m={"12-24":"Feliz véspera de Natal!","12-25":"Feliz Natal, craque!","12-31":"Último treino do ano! Bora?","1-1":"Feliz Ano Novo! Que venham os gols!"}[k];
+    if(!m){return}
+    var n=natS();if(n.hi===today()||S.sleep||busyUi()||!S.tu)return;
+    n.hi=today();say(m,4200);celebrate();if(k==="1-1"||k==="12-25")fireworks(6);save();
+  },4000);
+})();
 
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-a]");if(!el)return;
