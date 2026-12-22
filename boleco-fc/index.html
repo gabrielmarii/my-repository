@@ -7083,6 +7083,36 @@ pt=function(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.wid
 var KBW=innerWidth;window.addEventListener("resize",function(){if(Math.abs(innerWidth-KBW)>40){KBW=innerWidth;pauseG()}});
 document.querySelectorAll("nav button").forEach(function(b){var q={play:"J","menu:food":"C",wash:"B",sleep:"D","menu:shop":"L"}[b.dataset.a];if(q)b.title="Tecla "+q});
 
+/* ===== Instalar no PC e no celular (só no site; no claude.ai e no APK esta parte não aparece) ===== */
+var PWA={ok:/^https?:$/.test(location.protocol)&&!/claude/i.test(location.hostname)&&location.hostname!=="appassets.androidplatform.net"&&window.top===window.self,ev:null,
+ inst:function(){return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}};
+function pwaBtn(){
+  var b=$("#pwab"),on=PWA.ok&&PWA.ev&&!PWA.inst();
+  if(on&&!b){b=document.createElement("button");b.id="pwab";b.setAttribute("data-a","xpwa");b.innerHTML=ic("home",18)+"Instalar";$("#stage").appendChild(b)}
+  else if(!on&&b)b.remove();
+}
+function pwaGo(){
+  var e=PWA.ev;
+  if(e){PWA.ev=null;e.prompt();e.userChoice.then(function(r){if(r&&r.outcome==="accepted")say("Boleco FC instalado!",3000)},function(){}).then(pwaBtn);pwaBtn();return}
+  sheet("Instalar o Boleco FC",'<p class="note" style="display:block"><b>No PC:</b> abra este site no Chrome ou no Edge. No fim da barra de endereço, clique no ícone de instalar (um monitor com uma seta) e confirme em Instalar.</p><p class="note" style="display:block"><b>No Android:</b> abra o menu do Chrome (três pontinhos) e toque em Instalar app ou Adicionar à tela inicial.</p><p class="note" style="display:block"><b>No iPhone:</b> no Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.</p>');
+}
+if(PWA.ok){
+  (function(){
+    function ln(r,h){var l=document.createElement("link");l.rel=r;l.href=h;document.head.appendChild(l)}
+    ln("manifest","manifest.webmanifest");ln("icon","icon-192.png");ln("apple-touch-icon","icon-192.png");
+    var m=document.createElement("meta");m.name="theme-color";m.content="#0e9f4b";document.head.appendChild(m);
+    var s=document.createElement("style");s.textContent="#pwab{position:absolute;z-index:6;top:10px;right:58px;height:38px;display:flex;align-items:center;gap:6px;padding:0 13px;border:0;border-radius:99px;background:var(--gold);color:#3b2a00;font:800 13px Nunito,sans-serif;cursor:pointer;box-shadow:var(--sh)}";document.head.appendChild(s);
+    if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+  })();
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();PWA.ev=e;pwaBtn()});
+  window.addEventListener("appinstalled",function(){PWA.ev=null;pwaBtn()});
+  var _xActPWA=xAct;xAct=function(c,v){if(c==="xpwa"){pwaGo();return}return _xActPWA(c,v)};
+  var _saveMenuPWA=saveMenu;saveMenu=function(){
+    _saveMenuPWA();CUR=saveMenu;if(PWA.inst())return;
+    var t=$("#sheet h2");if(t)t.insertAdjacentHTML("afterend",'<div class="row deal"><div class="rt"><b>Instalar o jogo</b><small>Abre em janela própria e funciona sem internet.</small></div><button class="btn sm" data-a="xpwa">Instalar</button></div>');
+  };
+}
+
 load();cardCalc();buildStats();drawPet(true);drawBall();applyTheme();applyTm();ui();
 applyAcc();ctDay();museCheck();secCheck();$("#ctd").addEventListener("pointerdown",function(e){var b=e.target.closest&&e.target.closest("[data-d]");if(b&&CD&&CD.h){e.preventDefault();CD.h(b.dataset.d)}});buildStage();applyWx(true);mlCheck();
 setTimeout(function(){if(!S.sleep&&!busyUi()&&S.tu){fxMood("cele",2200);anim("cele",900);crowdCheer(false)}},1500);

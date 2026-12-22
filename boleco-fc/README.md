@@ -20,6 +20,14 @@ Com o GitHub Pages ligado neste repositório, o jogo fica em:
 O save fica no próprio navegador (localStorage). Fora do claude.ai não existe a cópia na conta:
 use o Código de backup do jogo para levar o save de um lugar para outro.
 
+## Instalar no PC (Windows)
+
+1. Abra **https://gabrielmarii.github.io/my-repository/boleco-fc/** no Chrome ou no Edge.
+2. Clique em **Instalar** (botão amarelo no jogo) ou no ícone de instalar no fim da barra de endereço.
+3. O Boleco FC abre em janela própria, fica no menu Iniciar e funciona sem internet. As atualizações chegam sozinhas.
+
+Arquivos disso: `manifest.webmanifest`, `sw.js` e os ícones `icon-*.png`.
+
 ## Gerar o APK
 
 O APK é gerado pela aba **Actions** do GitHub (workflow "Boleco FC - gerar APK"), sempre que o jogo
