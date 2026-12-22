@@ -1,14 +1,14 @@
 # Boleco FC ⚽
 
 Jogo de bichinho virtual de futebol, no estilo Pou. O Boleco é uma bola de futebol com rosto.
-Feito para celular, todo em português, num único arquivo HTML. Versão atual: **v52**.
+Feito para celular, todo em português, num único arquivo HTML. Versão atual: **v53**.
 
 ## O que tem aqui
 
 | Pasta / arquivo | O que é |
 |---|---|
 | `index.html` | O jogo inteiro. Abra no navegador e jogue. |
-| `resumo-v52.html` | Resumo do jogo e das novidades da v52. |
+| `resumo-v53.html` | Resumo do jogo e das novidades da v53. |
 | `android/` | App Android (WebView) que roda o mesmo jogo, offline. |
 | `../.github/workflows/boleco-apk.yml` | Gera o APK automaticamente no GitHub. |
 
