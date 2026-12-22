@@ -1,0 +1,90 @@
+name: Boleco FC - merge automático
+
+# Faz o merge sozinho dos PRs do jogo e depois atualiza o site e o APK.
+# Só vale quando TUDO isto é verdade:
+#   - a branch é deste repositório (nunca de um fork) e começa com "claude/"
+#   - o PR foi aberto pelo dono do repositório e não é rascunho
+#   - só mudam arquivos dentro de boleco-fc/ (a página pessoal da raiz e as automações ficam de fora)
+#   - o código do jogo passa na checagem abaixo
+# Para desligar: aba Actions > "Boleco FC - merge automático" > "..." > Disable workflow.
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+  pages: write
+
+concurrency:
+  group: boleco-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  merge:
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.event.pull_request.head.ref, 'claude/') &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.event.pull_request.draft == false
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Conferir se só o jogo muda
+        id: files
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/pulls/$PR/files?per_page=100" \
+            --jq '.[] | .filename, (.previous_filename // empty)' > "$RUNNER_TEMP/files.txt"
+          cat "$RUNNER_TEMP/files.txt"
+          if [ ! -s "$RUNNER_TEMP/files.txt" ] || grep -qv '^boleco-fc/' "$RUNNER_TEMP/files.txt"; then
+            echo "::notice::Este PR muda algo fora de boleco-fc/, então o merge fica para você."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+          if grep -qE '^boleco-fc/(index\.html|android/)' "$RUNNER_TEMP/files.txt"; then
+            echo "apk=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.files.outputs.ok == 'true'
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Checar o código do jogo
+        if: steps.files.outputs.ok == 'true'
+        run: |
+          set -euo pipefail
+          python3 -I - "$RUNNER_TEMP" <<'PY'
+          import re, sys
+          html = open("boleco-fc/index.html", encoding="utf-8").read()
+          assert "</html>" in html and "Boleco FC" in html, "index.html incompleto"
+          js = re.findall(r"<script>(.*?)</script>", html, re.S)
+          assert js and max(map(len, js)) > 100000, "código do jogo não encontrado"
+          for i, code in enumerate(js):
+              open(f"{sys.argv[1]}/jogo{i}.js", "w", encoding="utf-8").write(code)
+          PY
+          for f in "$RUNNER_TEMP"/jogo*.js; do node --check "$f"; done
+          if [ -f boleco-fc/sw.js ]; then node --check boleco-fc/sw.js; fi
+
+      - name: Fazer o merge
+        if: steps.files.outputs.ok == 'true'
+        run: gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f merge_method=merge -f sha="$SHA" --jq .message
+
+      # Um merge feito por automação não dispara as outras automações, então elas são chamadas aqui.
+      - name: Gerar o APK novo
+        if: steps.files.outputs.ok == 'true' && steps.files.outputs.apk == 'true'
+        run: gh api -X POST "repos/$REPO/actions/workflows/boleco-apk.yml/dispatches" -f ref=main
+
+      - name: Atualizar o site
+        if: steps.files.outputs.ok == 'true'
+        run: gh api -X POST "repos/$REPO/pages/builds" --jq .status
